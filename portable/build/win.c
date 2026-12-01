@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 #define UNICODE
 #define _UNICODE
 #include <windows.h>

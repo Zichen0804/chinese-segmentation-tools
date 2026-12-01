@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Prepare per-user model environments using the Python included in the app."""
 import os
 from pathlib import Path

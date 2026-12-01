@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Vote on Chinese word segmentation and export an edited .tok plus an Excel audit.
 
 Run python voting.py --help for input layouts and model cache options.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 import sys,os,plistlib,tarfile,shutil,tempfile,stat
@@ -52,7 +53,7 @@ tokenizers. The Stop button takes effect after the current step finishes.
 
 Runtime: CPython (Astral python-build-standalone, 3.10.17, 20250409 release).
 Tokenizer packages and models are obtained from their publishers. This
-distribution includes COMBO-SEG 0.1.6 (GPL-3.0). Its wheel includes the
+distribution includes COMBO-SEG 0.1.6 (GPL-3.0-or-later). Its wheel includes the
 package source. See licenses/COMBO-SEG-GPL-3.0.txt for the license text. The application source is in app/ (Mac:
 Contents/Resources/app/). Python and bundled component notices are in runtime/.
 """
@@ -74,6 +75,9 @@ def write_target(target):
             shutil.copy2(ROOT/'build'/exe,top/'Chinese Voting.exe')
             (top/'Read me.txt').write_text(readme, newline='\r\n')
         shutil.copytree(ROOT/'src',res/'app',ignore=shutil.ignore_patterns('__pycache__'))
+        for folder in {res, base if target.startswith('Mac') else res}:
+            for document in ('LICENSE', 'NOTICE.txt'):
+                shutil.copy2(document, folder/document)
         shutil.copytree(Path('licenses'), res/'licenses')
         with tarfile.open(ROOT/'downloads'/(arch+'.tar.gz')) as tf:
             tf.extractall(res,filter='data')

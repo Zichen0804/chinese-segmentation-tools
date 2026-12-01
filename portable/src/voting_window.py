@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Windows desktop interface for the Chinese retokenization voting tool."""
 import os
 import sys

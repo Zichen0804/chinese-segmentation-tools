@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Read the main body of a Word document, including paragraphs in table cells."""
 import re
 from xml.etree import ElementTree as ET

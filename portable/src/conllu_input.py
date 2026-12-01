@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Project the surface-aligned words of a CoNLL-U treebank onto token rows."""
 from collections import Counter
 import re

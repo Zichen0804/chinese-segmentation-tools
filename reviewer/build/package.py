@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 from pathlib import Path
 import tempfile,tarfile,zipfile,shutil,stat,os,plistlib
 from concurrent.futures import ThreadPoolExecutor
@@ -49,6 +50,9 @@ def build(mac):
   else:
    res=top;shutil.copy2(R/'build/Review.exe',res/'Chinese Review.exe')
   ((base if mac else res)/'Read me.txt').write_text(readme,encoding='utf-8')
+  for folder in {res, base if mac else res}:
+   for document in ('LICENSE', 'NOTICE.txt'):
+    shutil.copy2(document, folder/document)
   app=res/'app';shutil.copytree(R/'app',app,ignore=shutil.ignore_patterns('__pycache__'))
   for pkg in (openpyxl,et_xmlfile):
    src=Path(pkg.__file__).parent

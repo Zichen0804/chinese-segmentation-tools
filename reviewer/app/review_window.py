@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Desktop sentence-by-sentence review of a Chinese Voting audit workbook."""
 import os
 from pathlib import Path

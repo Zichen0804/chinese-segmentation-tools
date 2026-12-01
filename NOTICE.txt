@@ -1,0 +1,19 @@
+Chinese Voting and Chinese Review
+Copyright (c) 2026 Zichen Zhang
+
+The original application and build code is free software. You can redistribute
+it and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation, either version 3 of the License,
+or (at your option) any later version. SPDX-License-Identifier: GPL-3.0-or-later
+
+This software is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY, including the implied warranties of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See LICENSE for the full terms.
+
+Source and build scripts for release v0.1.1:
+https://github.com/Zichen0804/chinese-segmentation-tools/tree/v0.1.1
+https://github.com/Zichen0804/chinese-segmentation-tools/blob/v0.1.1/BUILD.md
+
+Third-party code, runtimes, tokenizer models and corpus-derived data retain
+their respective licenses. The Voting app bundles COMBO-SEG 0.1.6 under
+GPL-3.0-or-later. Its Python source and package metadata are in its wheel.

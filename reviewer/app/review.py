@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Read a voting audit, record human decisions, and export a reviewed corpus."""
 from bisect import bisect_left
 from dataclasses import dataclass

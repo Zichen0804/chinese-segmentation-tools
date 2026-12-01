@@ -30,6 +30,10 @@ For pretokenized input, the original segmentation is the baseline. For Word inpu
 4. Click **Save decision & continue**. Reopening the same workbook under the same user account resumes saved decisions.
 5. After reviewing every sentence, click **Export revised files** for a revised Excel audit and token-only `.tok` file. The report retains the automatic votes and records each review decision.
 
+## License
+
+The original application and build code for Chinese Voting and Chinese Review is licensed under the GNU General Public License, version 3 or (at your option) any later version (`GPL-3.0-or-later`). Third-party software, models, and corpus-derived data retain their respective licenses. See [LICENSE](LICENSE) and [NOTICE.txt](NOTICE.txt).
+
 ## Source and acknowledgments
 
 The voting application is in `portable/src/`. The reviewer is in `reviewer/app/`. The corresponding `build/` directories contain the desktop packaging code. See [BUILD.md](BUILD.md) for the build inputs.
