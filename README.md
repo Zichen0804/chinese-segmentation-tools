@@ -1,2 +1,39 @@
-# chinese-segmentation-tools
-Desktop tools for Chinese word segmentation, tokenizer voting, and sentence-by-sentence human review.
+# Chinese Segmentation Tools
+
+Two desktop applications for comparing Chinese word boundaries and recording human revisions. Chinese Voting produces a tokenized corpus and an Excel audit. Chinese Review opens that audit and lets a reviewer accept or correct each sentence.
+
+## Download
+
+Open **Releases** on the repository page and expand **Assets**. Download one ZIP for each app.
+
+| Computer | Chinese Voting | Chinese Review |
+| --- | --- | --- |
+| Windows x64 | `Chinese_Voting_Windows_x64.zip` | `Chinese_Review_Windows_x64.zip` |
+| Mac with Apple silicon | `Chinese_Voting_Mac_Apple_Silicon.zip` | `Chinese_Review_Mac.zip` |
+| Mac with an Intel processor | `Chinese_Voting_Mac_Intel.zip` | `Chinese_Review_Mac.zip` |
+
+Extract each ZIP. Open the executable on Windows or move the application to Applications on macOS and open it. The distributions include Python. Chinese Voting downloads tokenizer packages and models on its first run and needs several GB of disk space. Chinese Review works offline. The Mac builds target macOS 12 or later. These distributions are unsigned.
+
+## Chinese Voting
+
+1. Select a tokenized `.tok`, annotated `.conllu`, or unsegmented Chinese Word document (`.docx`).
+2. Choose a results folder and click **Run voting**.
+3. Open the Excel report to inspect the word boundaries from COMBO-SEG, Jieba, HanLP, THULAC and Baidu LAC. **Changes** lists the edits applied to the baseline. **All tokens** shows one token per cell. The voted corpus is saved as a new `.tok` file.
+
+For pretokenized input, the original segmentation is the baseline. For Word input, COMBO-SEG supplies the baseline and casts one of the five votes. Within a span delimited by boundaries shared by all systems and the baseline, at least three tokenizers must propose the same alternative segmentation for the app to apply it. The app preserves a sentence if a tokenizer changes its character sequence and protects existing discourse-unit starts when available. CoNLL-U input yields token-only output. Majority agreement is a proposal for human review.
+
+## Chinese Review
+
+1. Open the `*_audit.xlsx` workbook produced by Chinese Voting.
+2. Compare the original and the vote side by side. Yellow marks words with different boundaries.
+3. Choose **Keep original**, **Keep vote**, or **Enter my own**. The app disables **Keep vote** when both versions have the same boundaries. To make a manual correction, separate words with spaces and preserve the original characters and punctuation.
+4. Click **Save decision & continue**. Reopening the same workbook under the same user account resumes saved decisions.
+5. After reviewing every sentence, click **Export revised files** for a revised Excel audit and token-only `.tok` file. The report retains the automatic votes and records each review decision.
+
+## Source and acknowledgments
+
+The voting application is in `portable/src/`. The reviewer is in `reviewer/app/`. The corresponding `build/` directories contain the desktop packaging code. See [BUILD.md](BUILD.md) for the build inputs.
+
+Chinese Voting uses COMBO-SEG 0.1.6 and the CLARIN-PL Chinese GSD UD 2.17 segmentation checkpoint. It also uses Jieba, HanLP, THULAC and Baidu LAC. Their maintainers provide the underlying tokenizers and models. The sentence index supports the Chinese DISRPT 2025 corpora. The releases include CPython from Astral's python-build-standalone project. Chinese Review uses openpyxl and et_xmlfile. Third-party components retain their own licenses. The COMBO-SEG wheel declares GPL-3.0-or-later; its source is included in the wheel and the GPL text is in [licenses/](licenses/).
+
+[COMBO-SEG](https://pypi.org/project/combo-seg/) · [Chinese checkpoint](https://huggingface.co/clarin-pl/combo-seg-bert-base-chinese-chinese-gsd-ud2.17) · [DISRPT 2025](https://github.com/disrpt/sharedtask2025) · [Portable Python](https://github.com/astral-sh/python-build-standalone)
