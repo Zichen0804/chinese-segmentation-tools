@@ -68,8 +68,10 @@ def write_target(target):
             info=top/'Contents';bin=info/'MacOS';bin.mkdir(parents=True)
             shutil.copy2(ROOT/'build'/exe,bin/'ChineseVoting')
             res=info/'Resources';res.mkdir()
-            (info/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleExecutable='ChineseVoting',CFBundleIdentifier='org.udiscourse.chinesevoting',CFBundleDisplayName='Chinese Voting',CFBundleName='Chinese Voting',CFBundlePackageType='APPL',CFBundleShortVersionString='2.0',CFBundleVersion='2',LSMinimumSystemVersion='12.0',NSHighResolutionCapable=True)))
-            (base/'Read me.txt').write_text(readme)
+            (info/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleExecutable='ChineseVoting',CFBundleIdentifier='org.udiscourse.chinesevoting',CFBundleDisplayName='Chinese Voting',CFBundleName='Chinese Voting',CFBundlePackageType='APPL',CFBundleShortVersionString='2.1',CFBundleVersion='3',LSMinimumSystemVersion='12.0',NSHighResolutionCapable=True)))
+            (base/'Read me.txt').write_text(readme + "\nHanLP download on Mac\n"
+                "If the automatic download fails, click Open download or Choose ZIP. "
+                "Select the original compressed ZIP. Voting resumes after verification.\n")
         else:
             res=top
             shutil.copy2(ROOT/'build'/exe,top/'Chinese Voting.exe')

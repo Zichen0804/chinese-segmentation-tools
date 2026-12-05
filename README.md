@@ -22,6 +22,8 @@ Extract each ZIP. Open the executable on Windows or move the application to Appl
 
 For pretokenized input, the original segmentation is the baseline. For Word input, COMBO-SEG supplies the baseline and casts one of the five votes. Within a span delimited by boundaries shared by all systems and the baseline, at least three tokenizers must propose the same alternative segmentation for the app to apply it. The app preserves a sentence if a tokenizer changes its character sequence and protects existing discourse-unit starts when available. CoNLL-U input yields token-only output. Majority agreement is a proposal for human review.
 
+On macOS, Chinese Voting downloads each HanLP archive in one request. If a download fails, use **Open download** to get the ZIP in your browser, or **Choose ZIP** to select a copy from another computer. Keep the ZIP compressed. The app verifies the selected file and resumes voting.
+
 ## Chinese Review
 
 1. Open the `*_audit.xlsx` workbook produced by Chinese Voting.

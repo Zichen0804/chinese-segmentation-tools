@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 @dataclass
@@ -185,14 +186,17 @@ def load(name):
             return jieba.lcut(text, cut_all=False, HMM=True)
     elif name == 'hanlp':
         import hanlp
-        tokenize = hanlp.load(hanlp.pretrained.tok.CTB9_TOK_ELECTRA_SMALL, devices=-1)
+        model = hanlp.pretrained.tok.CTB9_TOK_ELECTRA_SMALL
+        if sys.platform == 'darwin':
+            from mac_hanlp import prepare_model
+            prepare_model(model)
+        tokenize = hanlp.load(model, devices=-1)
     elif name == 'thulac':
         import thulac
         model = thulac.thulac(seg_only=True, T2S=False, filt=False)
         def tokenize(text):
             return [pair[0] for pair in model.cut(text)]
     elif name == 'lac':
-        import sys
         import paddle
         if paddle.__version__ == '2.6.2':
             # LAC 2.1.2 uses the inference classes under their pre-2.6 import path.
