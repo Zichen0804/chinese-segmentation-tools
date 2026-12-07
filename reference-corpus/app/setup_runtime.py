@@ -32,6 +32,12 @@ def console_python(base):
     return base/"python.exe" if WINDOWS else base/"bin"/"python3.10"
 
 
+def source_python():
+    if sys.platform == "darwin" and os.environ.get("CHINESE_REVIEW_SOURCE_PYTHON") == sys.executable:
+        return Path(sys.executable)
+    return None
+
+
 def archive_runtime():
     return Path(sys.base_prefix)
 
@@ -81,7 +87,8 @@ def prepare(folder, log):
     env.pop("PYTHONPATH", None)
     with setup_lock(folder):
         runtime = folder/"runtime"
-        if not runtime.exists():
+        external = source_python()
+        if external is None and not runtime.exists():
             log("Preparing the bundled Python for this user…")
             with tempfile.TemporaryDirectory(dir=folder) as temp:
                 stage = Path(temp)/"runtime"
@@ -93,7 +100,7 @@ def prepare(folder, log):
             if done.exists() and python.exists():
                 continue
             log("Setting up " + ("the four main tokenizers…" if engine == ".nlp" else "Baidu LAC…"))
-            run_command([console_python(runtime), "-m", "venv", folder/engine],folder,log,env)
+            run_command([external or console_python(runtime), "-m", "venv", folder/engine],folder,log,env)
             pip = [python, "-m", "pip", "install", "--progress-bar", "off"]
             run_command([*pip, "pip==25.1.1", "setuptools==75.8.0","wheel==0.45.1"],folder,log,env)
             if engine == ".nlp":
@@ -125,7 +132,7 @@ def prepare_pkuseg(folder, log, env):
         if not (marker.is_file() and python.is_file()):
             # Cache hits for the five existing voters may skip the main runtime setup.
             base = folder / "runtime"
-            run_command([console_python(base if base.is_dir() else archive_runtime()), "-m", "venv",
+            run_command([source_python() or console_python(base if base.is_dir() else archive_runtime()), "-m", "venv",
                          folder / name], folder, log, env)
             run_command([python, "-m", "pip", "install", "--progress-bar", "off", *requirements],
                         folder, log, env)

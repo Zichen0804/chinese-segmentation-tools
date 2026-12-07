@@ -1,0 +1,61 @@
+name: Verify macOS source launch
+on:
+  push:
+    branches: [main]
+    paths: ['mac-source/**', '.github/workflows/mac-source-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assess the published app with macOS distribution policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat reference-corpus/VERSION)
+          gh release download "v$version" --pattern "*macOS_arm64.zip" --dir published
+          ditto -x -k published/*.zip downloaded
+          app="$PWD/downloaded/Chinese Review.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          if ! spctl --assess --type execute --verbose=4 "$app"; then
+            echo "Gatekeeper did not accept the published app for distribution."
+          fi
+      - name: Install the official Python used by the source launcher
+        run: |
+          curl -fL --retry 3 https://www.python.org/ftp/python/3.10.11/python-3.10.11-macos11.pkg -o "$RUNNER_TEMP/python.pkg"
+          pkgutil --check-signature "$RUNNER_TEMP/python.pkg" | tee "$RUNNER_TEMP/python-signature.txt"
+          grep -F 'Developer ID Installer: Python Software Foundation' "$RUNNER_TEMP/python-signature.txt"
+          sudo installer -pkg "$RUNNER_TEMP/python.pkg" -target /
+      - name: Start the source ZIP and test reviewing, skipping and export
+        run: |
+          py=/Library/Frameworks/Python.framework/Versions/3.10/bin/python3.10
+          "$py" mac-source/package.py
+          ditto -x -k dist/*.zip extracted
+          folder="$PWD/extracted/Chinese_Review_Source"
+          "$py" "$folder/Start_Review.py" &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          swift mac-source/check-window.swift "$pid"
+          "$py" reference-corpus/smoke.py "$folder/app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-source
+          path: dist/*.zip
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-source
+          path: dist
+      - name: Add the tested source package to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$(cat reference-corpus/VERSION)" dist/*.zip --repo "$GITHUB_REPOSITORY"
