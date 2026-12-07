@@ -140,13 +140,13 @@ def unlabeled(sentences, decisions, stem):
         yield ""
 
 
-def export_tok(review, destination, layout):
+def export_tok(review, destination, layout, pending=None):
     path = Path(destination)
     if path.resolve() == review.path.resolve() or (layout and path.resolve() == layout.path.resolve()):
         raise ValueError("Choose a different filename to keep the original .tok.")
     if path.suffix.lower() != ".tok":
         raise ValueError("Choose a filename ending in .tok.")
-    decisions = review.snapshot()
+    decisions = review.snapshot(pending)
     lines = (layout.render(review.sentences, decisions) if layout else
              unlabeled(review.sentences, decisions, review.path.stem.removesuffix("_audit")))
     out = tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8",

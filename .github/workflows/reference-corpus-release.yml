@@ -100,5 +100,5 @@ jobs:
             exit 0
           fi
           gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Chinese Review $version — PKUSEG and Stanford CoreNLP" \
-            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. Open .tok, .conllu, .txt, .doc or .docx, review each sentence and export a ten-column .tok reference corpus. The macOS application is not notarized. First use may download model packages and weights."
+            --title "Chinese Review $version — skip sentences and export partial reviews" \
+            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. Skip individual sentences or export the whole corpus at any point. Choose Original or Vote for pending sentences. Explicit skips retain Original, and you can resume review later. The macOS application is not notarized. First use may download model packages and weights."

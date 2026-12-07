@@ -40,6 +40,45 @@ with tempfile.TemporaryDirectory() as temp:
     export_tok(win.session, out, win.layout)
     assert out.read_bytes() == path.read_bytes()
     win.session.db.close()
+
+    from unittest.mock import patch
+    # Export an entire corpus after reviewing only one of three review units.
+    base = tuple(["北京", "欢迎", "你", "。"])
+    vote = tuple(["北", "京", "欢迎", "你", "。"])
+    edited = tuple(["北京", "欢", "迎", "你", "。"])
+    units = [Sentence(f"raw#{i}", "".join(base), "", {"Original (COMBO-SEG)": base, "Vote": vote},
+                      "Original (COMBO-SEG)") for i in range(1, 4)]
+    raw_path = folder / "raw.txt"
+    raw_path.write_text("\n".join(s.text for s in units), encoding="utf-8")
+    win.session = None
+    win.load(raw_path, units, None)
+    assert win.export_button.instate(["!disabled"])
+    win.opt[2].invoke()
+    win.panel.load(edited, units[0].text)
+    win.savebtn.invoke()
+    win.skipbtn.invoke()
+    assert win.index == 2 and "1 reviewed · 1 skipped · 1 pending" in win.counter.get()
+    for fallback, expected in [("Original", base), ("Vote", vote)]:
+        output = folder / (fallback + ".tok")
+        with patch.object(win, "pending_export_choice", return_value=fallback), patch(
+                "review_window.filedialog.asksaveasfilename", return_value=str(output)):
+            win.export_button.invoke()
+        actual = [line.split("\t")[1] for line in output.read_text(encoding="utf-8").splitlines()
+                  if line and not line.startswith("#")]
+        assert actual == [*edited, *base, *expected]
+    with patch.object(win, "pending_export_choice", return_value=None), patch(
+            "review_window.filedialog.asksaveasfilename") as choose_path:
+        win.export_button.invoke()
+        choose_path.assert_not_called()
+    win.load(raw_path, units, None)
+    assert win.index == 2 and len(win.session.decisions) == 2
+    assert win.session.decisions["raw#2"].mode == "Skipped"
+    win.move(1)
+    win.opt[1].invoke()
+    win.savebtn.invoke()
+    assert win.session.decisions["raw#2"].mode == "Vote"
+    assert "2 reviewed · 0 skipped · 1 pending" in win.counter.get()
+    win.session.db.close()
 root.destroy()
 print("Bundled Python, Tk, editor, save and ten-column export passed.", sys.version, platform.machine())
 

@@ -14,7 +14,7 @@ from tok_export import BoundaryError, export_tok
 class Window:
     def __init__(self,root,storage=None):
         self.root=root;self.storage=storage;self.session=None;self.index=0;self.folder=None
-        root.title("Chinese Review 1.1")
+        root.title("Chinese Review 1.2")
         root.geometry(f"{min(980, root.winfo_screenwidth()-36)}x{min(720, root.winfo_screenheight()-90)}")
         root.minsize(680, 500)
         self.layout = None
@@ -62,9 +62,11 @@ class Window:
         footer=ttk.Frame(outer);footer.grid(row=10,column=0,columnspan=2,sticky="ew",pady=5)
         self.prev=ttk.Button(footer,text="Previous",command=lambda:self.move(self.index-1));self.prev.pack(side="left")
         self.next=ttk.Button(footer,text="Next",command=lambda:self.move(self.index+1));self.next.pack(side="left",padx=5)
-        self.pending=ttk.Button(footer,text="Next unreviewed",command=self.next_open);self.pending.pack(side="left")
+        self.pending=ttk.Button(footer,text="Next pending",command=self.next_open);self.pending.pack(side="left")
+        self.skipbtn = ttk.Button(footer, text="Skip sentence", command=self.skip_next)
+        self.skipbtn.pack(side="left", padx=5)
         self.savebtn=ttk.Button(footer,text="Save decision & continue",command=self.save_next);self.savebtn.pack(side="right")
-        self.status=tk.StringVar(value="A saved decision is required for every sentence before final export.")
+        self.status=tk.StringVar(value="You can export at any point in the review.")
         ttk.Label(outer,textvariable=self.status,wraplength=700).grid(row=11,column=0,columnspan=2,sticky="w",pady=(3,0))
         self.panel = ManualPanel(self.main, lambda words: self.fill(self.editor, words))
         self.initial=None; self.manual=None; self.display_mode=""
@@ -79,7 +81,7 @@ class Window:
         return w
 
     def controls(self,enabled):
-        for w in [*self.opt,self.jump,self.go_btn,self.prev,self.next,self.pending,self.savebtn,self.note_entry]:
+        for w in [*self.opt,self.jump,self.go_btn,self.prev,self.next,self.pending,self.skipbtn,self.savebtn,self.note_entry]:
             w.configure(state="normal" if enabled else "disabled")
 
     def fill(self,widget,items,other=None):
@@ -138,21 +140,26 @@ class Window:
         self.opt[0].configure(text="Keep original")
         same_boundaries = offsets(s.original) == offsets(s.vote)
         self.opt[1].configure(state="disabled" if same_boundaries else "normal")
-        self.mode.set(d.mode if d else "");self.note.set(d.note if d else "")
+        self.mode.set(d.mode if d and d.mode != "Skipped" else "");self.note.set(d.note if d else "")
         self.manual=d.words if d and d.mode=="Manual" else None
         self.display_mode="";self.set_choice();self.initial=self.form()
         self.where.set(str(self.index+1));self.refresh()
-        self.status.set(("Saved decision: "+d.mode if d else "Awaiting your decision.")+
+        decision_status = "Awaiting your decision."
+        if d:
+            decision_status = "Skipped. Export uses Original." if d.mode == "Skipped" else "Saved decision: " + d.mode
+        self.status.set(decision_status+
             ("  The two segmentations agree." if same_boundaries else "  Yellow marks words with different boundaries.")+
             (("  "+s.status) if s.status and s.status!="aligned" else ""))
 
     def refresh(self):
         total=len(self.session.sentences);saved=len(self.session.decisions)
-        self.counter.set(f"Sentence {self.index+1} of {total}     ·     {saved} of {total} reviewed")
+        skipped = sum(d.mode == "Skipped" for d in self.session.decisions.values())
+        self.counter.set(f"Sentence {self.index+1}/{total}     {saved-skipped} reviewed · {skipped} skipped · {total-saved} pending")
+        self.skipbtn.configure(state="normal" if self.current.sid not in self.session.decisions else "disabled")
         self.prev.configure(state="normal" if self.index>0 else "disabled")
         self.next.configure(state="normal" if self.index+1<total else "disabled")
         self.pending.configure(state="normal" if saved<total else "disabled")
-        self.export_button.configure(state="normal" if saved==total else "disabled")
+        self.export_button.configure(state="normal")
 
     def show_panel(self, visible):
         if visible == self.panel_visible:
@@ -203,9 +210,29 @@ class Window:
 
     def save_next(self):
         if self.persist():
-            i=self.find_open()
-            if i is None:self.status.set("Every sentence has a saved decision. Choose Export .tok.")
-            else:self.index=i;self.show()
+            self.advance()
+
+    def skip_next(self):
+        if self.current.sid in self.session.decisions:
+            return
+        if self.form()[:2] != self.initial[:2] and not messagebox.askokcancel(
+                "Skip sentence", "Discard this unsaved segmentation and skip this sentence?",
+                parent=self.root):
+            return
+        try:
+            self.session.save(self.current, "Skipped", (), self.note.get())
+        except Exception as exc:
+            messagebox.showerror("Could not skip sentence", str(exc), parent=self.root)
+            return
+        self.advance()
+
+    def advance(self):
+        i = self.find_open()
+        if i is not None:
+            self.index = i
+        self.show()
+        if i is None:
+            self.status.set("No pending sentences. You can export or revisit any sentence.")
 
     def find_open(self):
         total=len(self.session.sentences)
@@ -228,8 +255,40 @@ class Window:
         i=self.find_open()
         if i is not None:self.move(i)
 
+    def pending_export_choice(self, count):
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Export pending sentences")
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        panel = ttk.Frame(dialog, padding=16)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text=f"Choose the segmentation for {count} pending sentence(s).",
+                  wraplength=420).pack(anchor="w")
+        ttk.Label(panel, text="Saved reviews use your decisions. Skipped sentences use Original. "
+                  "Pending sentences stay pending after export.", wraplength=420).pack(anchor="w", pady=8)
+        row = ttk.Frame(panel)
+        row.pack(anchor="e", pady=(4, 0))
+        result = None
+        def choose(value):
+            nonlocal result
+            result = value
+            dialog.destroy()
+        for value, label in [(None, "Cancel"), ("Vote", "Use vote"), ("Original", "Use original")]:
+            button = ttk.Button(row, text=label, command=lambda v=value: choose(v))
+            button.pack(side="left", padx=3)
+        button.focus_set()
+        dialog.bind("<Escape>", lambda _: choose(None))
+        dialog.grab_set()
+        self.root.wait_window(dialog)
+        return result
+
     def export(self):
-        if self.form()!=self.initial and not self.persist():return
+        if not self.abandon():
+            return
+        remaining = len(self.session.sentences) - len(self.session.decisions)
+        pending = self.pending_export_choice(remaining) if remaining else None
+        if remaining and pending is None:
+            return
         stem = self.session.path.stem
         path = filedialog.asksaveasfilename(parent=self.root, title="Export reviewed tokens",
                     initialdir=self.session.path.parent, initialfile=stem+"_revised.tok",
@@ -237,7 +296,7 @@ class Window:
         if not path:
             return
         try:
-            export_tok(self.session, path, self.layout)
+            export_tok(self.session, path, self.layout, pending)
         except BoundaryError as exc:
             self.index = next(i for i,s in enumerate(self.session.sentences) if s.sid == exc.sid)
             self.show()

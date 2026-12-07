@@ -1,13 +1,13 @@
 # Chinese Segmentation Tools
 
-**Chinese Review 1.1** combines voting across five to seven tokenizers and manual word segmentation for developing a human-reviewed Chinese reference corpus. Open a corpus directly, compare the original boundaries and the vote, and use the character-gap editor to record the final tokens.
+**Chinese Review 1.2** combines voting across five to seven tokenizers and manual word segmentation for developing a human-reviewed Chinese reference corpus. Open a corpus directly, compare the original boundaries and the vote, and use the character-gap editor to record the final tokens.
 
-| Platform | Version 1.1.0 download |
+| Platform | Version 1.2.0 download |
 | --- | --- |
-| Windows x64 | [Chinese Review for Windows](https://github.com/Zichen0804/chinese-segmentation-tools/releases/download/v1.1.0/Chinese_Review_1.1.0_Windows_x64.zip) |
-| macOS 12+ on Apple Silicon | [Chinese Review for Apple Silicon](https://github.com/Zichen0804/chinese-segmentation-tools/releases/download/v1.1.0/Chinese_Review_1.1.0_macOS_arm64.zip) |
+| Windows x64 | [Chinese Review for Windows](https://github.com/Zichen0804/chinese-segmentation-tools/releases/download/v1.2.0/Chinese_Review_1.2.0_Windows_x64.zip) |
+| macOS 12+ on Apple Silicon | [Chinese Review for Apple Silicon](https://github.com/Zichen0804/chinese-segmentation-tools/releases/download/v1.2.0/Chinese_Review_1.2.0_macOS_arm64.zip) |
 
-Extract the ZIP and open Chinese Review. On Mac, move the app to Applications. Open a `.tok`, `.conllu`, `.txt`, `.doc`, or `.docx` file. Supplied tokens become Original. For raw text, COMBO-SEG supplies Original and casts one vote. Select **Keep original**, **Keep vote**, or **Enter my own**. The manual editor includes undo and a 36-topic Chinese segmentation guide. Save each sentence and export a ten-column UTF-8 `.tok` file. See the [usage notes](reference-corpus/Read%20me.txt) and [version 1.1.0 release](https://github.com/Zichen0804/chinese-segmentation-tools/releases/tag/v1.1.0). Both downloads include Python. First use may download model packages and weights.
+Extract the ZIP and open Chinese Review. On Mac, move the app to Applications. Open a `.tok`, `.conllu`, `.txt`, `.doc`, or `.docx` file. Supplied tokens become Original. For raw text, COMBO-SEG supplies Original and casts one vote. Select **Keep original**, **Keep vote**, or **Enter my own**. The manual editor includes undo and a 36-topic Chinese segmentation guide. Choose **Skip sentence** to keep Original and move on. **Export .tok…** works at any point. For pending sentences, choose Original or Vote at export. They stay pending when you reopen the corpus. See the [usage notes](reference-corpus/Read%20me.txt) and [version 1.2.0 release](https://github.com/Zichen0804/chinese-segmentation-tools/releases/tag/v1.2.0). Both downloads include Python. First use may download model packages and weights.
 
 The original five voters are COMBO-SEG, Jieba, HanLP, THULAC and Baidu LAC. PKUSEG (the original mixed-domain model) is selected by default. Add Stanford CoreNLP by selecting a local installation with Chinese models. Each contributes one vote. An alternative needs a strict majority of the selected panel within its disagreement span.
 

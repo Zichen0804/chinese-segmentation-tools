@@ -10,7 +10,7 @@ import sys
 
 
 VOTERS = ("combo", "jieba", "hanlp", "thulac", "lac")
-MODES = ("Original", "Vote", "Manual")
+MODES = ("Original", "Vote", "Manual", "Skipped")
 
 
 def compact(text):
@@ -89,7 +89,7 @@ class Review:
 
     def save(self,s,mode,words,note):
         if mode not in MODES:raise ValueError("Choose Original, Vote or Manual first.")
-        words=tuple(s.original if mode=="Original" else s.vote if mode=="Vote" else words)
+        words=tuple(s.original if mode in ("Original", "Skipped") else s.vote if mode=="Vote" else words)
         validate(s.text,words)
         decision=Decision(mode,words,note)
         revision=self.revisions.get(s.sid,0)
@@ -103,10 +103,17 @@ class Review:
                 (self.key,s.sid,mode,json.dumps(words,ensure_ascii=False),note,revision+1))
         self.decisions[s.sid]=decision;self.revisions[s.sid]=revision+1
 
-    def snapshot(self):
+    def snapshot(self, pending=None):
+        if pending not in (None, "Original", "Vote"):
+            raise ValueError("Choose Original or Vote for pending sentences.")
         decisions = {sid: Decision(mode, tuple(json.loads(words)), note)
                      for sid, mode, words, note in self.db.execute(
                          "SELECT sid,mode,words,note FROM decisions WHERE workbook=?", (self.key,))}
-        if len(decisions) != len(self.sentences):
-            raise ValueError("Save a decision for every sentence before exporting.")
+        for sentence in self.sentences:
+            if sentence.sid not in decisions:
+                if pending is None:
+                    raise ValueError("Choose how to export the pending sentences.")
+                words = sentence.original if pending == "Original" else sentence.vote
+                decisions[sentence.sid] = Decision("Pending", tuple(words), "")
+
         return decisions

@@ -1,4 +1,4 @@
-Chinese Review 1.1.0 — Chinese word segmentation for reference corpus development
+Chinese Review 1.2.0 — Chinese word segmentation for reference corpus development
 
 Extract the entire ZIP. On Windows x64, open Chinese Review.exe. On Apple
 silicon, move Chinese Review.app into Applications and open it. Select Open corpus.
@@ -57,7 +57,14 @@ Arrow keys select a gap; Space toggles it. Undo and the 36-topic Chinese
 segmentation guide are available in the panel. Save decision & continue
 records the sentence and any note locally.
 
-After every sentence has a saved decision, Export .tok writes one UTF-8
+Skip sentence keeps Original and advances to the next pending sentence.
+The counter shows reviewed, skipped and pending totals separately. Revisit a
+skipped sentence at any time using Previous, Next or Go to sentence.
+
+To finish without reviewing every sentence, select Export .tok at any point.
+Choose Use original or Use vote for all pending sentences. Saved decisions and
+explicit skips take precedence. Pending sentences stay pending after export.
+The .tok contains the entire corpus in source order. The app writes one UTF-8
 ten-column token file. A numbered source .tok carries its layout, document
 IDs and supported Seg=B-seg / Seg=O labels directly into the export.
 CoNLL-U produces token-only blocks with sentence metadata and supported
