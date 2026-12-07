@@ -50,7 +50,7 @@ def run_corenlp(folder, sentences, log):
         outputs.mkdir()
         for i, sentence in enumerate(sentences):
             (inputs / f"{i}.txt").write_bytes(sentence.text.encode("utf-8"))
-        run_command(["java", "-Xmx2g", "-cp", folder / "*", "edu.stanford.nlp.pipeline.StanfordCoreNLP",
+        run_command(["java", "-Xmx5g", "-cp", folder / "*", "edu.stanford.nlp.pipeline.StanfordCoreNLP",
                      "-props", "chinese", "-annotators", "tokenize,ssplit", "-file", inputs,
                      "-encoding", "UTF-8", "-outputFormat", "json", "-outputExtension", ".json",
                      "-replaceExtension", "false", "-outputDirectory", outputs], work, log)

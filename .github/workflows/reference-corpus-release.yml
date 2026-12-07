@@ -2,7 +2,7 @@ name: Release Chinese Review
 on:
   push:
     branches: [main]
-    paths: ['reference-corpus/VERSION']
+    paths: ['reference-corpus/**', '.github/workflows/reference-corpus-release.yml']
   workflow_dispatch:
 
 permissions:
@@ -56,6 +56,8 @@ jobs:
           POM
           mvn -B -q -f core-test.xml dependency:copy-dependencies -DoutputDirectory=core-models
       - name: Test packaged review, export and both added voters
+        env:
+          PYTHONUTF8: "1"
         shell: bash
         run: |
           mkdir smoke
@@ -82,6 +84,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: package-*
@@ -91,6 +94,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.1.0 dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Chinese Review 1.1.0 — PKUSEG and Stanford CoreNLP" \
+          version="$(cat reference-corpus/VERSION)"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Version $version is already published."
+            exit 0
+          fi
+          gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Chinese Review $version — PKUSEG and Stanford CoreNLP" \
             --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. Open .tok, .conllu, .txt, .doc or .docx, review each sentence and export a ten-column .tok reference corpus. The macOS application is not notarized. First use may download model packages and weights."

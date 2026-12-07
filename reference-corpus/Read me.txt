@@ -29,7 +29,8 @@ portable spacy-pkuseg binding. Each tokenizer contributes one vote.
 
 • Stanford CoreNLP: install Java, download the Stanford CoreNLP distribution
   and place the matching Chinese models JAR beside the program JAR. Choose
-  CoreNLP folder… and select that folder. Each review unit is segmented locally.
+  CoreNLP folder… and select that folder. The Java process can use up to 5 GB of heap.
+  Each review unit is segmented locally.
   CoreNLP downloads: https://stanfordnlp.github.io/CoreNLP/download.html
 
 Within each disagreement span the same proposed token sequence needs 3/5,
