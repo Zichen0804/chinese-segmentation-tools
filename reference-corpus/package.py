@@ -4,10 +4,39 @@ from copy import copy
 from pathlib import Path
 import plistlib
 import stat
+import subprocess
+import sys
+import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 VERSION = (HERE / "VERSION").read_text().strip()
+
+
+def seal_mac_archive(archive):
+    """Sign the final bundle and preserve its resource seal when recompressing it."""
+    if sys.platform != "darwin":
+        raise RuntimeError("Build the Mac ZIP on macOS with Apple's codesign and ditto.")
+    with tempfile.TemporaryDirectory(dir=archive.parent) as temp:
+        staging = Path(temp) / "payload"
+        subprocess.run(["/usr/bin/ditto", "-x", "-k", archive, staging], check=True)
+        app = staging / "Chinese Review.app"
+        runtime = app / "Contents" / "Resources" / "runtime"
+        # This runtime contains arm64 Mach-O executables, dylibs and extension modules.
+        # Symlinks must stay symlinks. The outer signature seals the launcher and resources.
+        for path in sorted(runtime.rglob("*")):
+            if path.is_symlink() or not path.is_file():
+                continue
+            with path.open("rb") as stream:
+                magic = stream.read(4)
+            if magic == bytes.fromhex("cffaedfe"):
+                subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", path], check=True)
+                subprocess.run(["/usr/bin/codesign", "--verify", "--strict", path], check=True)
+        subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", app], check=True)
+        subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", app], check=True)
+        signed_zip = Path(temp) / "signed.zip"
+        subprocess.run(["/usr/bin/ditto", "-c", "-k", "--norsrc", staging, signed_zip], check=True)
+        signed_zip.replace(archive)
 
 
 def build(platform, base, destination):
@@ -40,10 +69,11 @@ def build(platform, base, destination):
             info = plistlib.loads(src.read(old+"Info.plist"))
             info.update(CFBundleExecutable="ChineseReview", CFBundleName="Chinese Review",
                         CFBundleDisplayName="Chinese Review", CFBundleIdentifier="org.udiscourse.referencecorpus",
-                        CFBundleShortVersionString=VERSION, CFBundleVersion=VERSION)
+                        CFBundleShortVersionString=VERSION, CFBundleVersion=VERSION,
+                        LSEnvironment={"PYTHONDONTWRITEBYTECODE": "1"})
             add(new+"Info.plist", plistlib.dumps(info))
             # The existing arm64 launcher's relative script path is voting_window.py.
-            add(code+"voting_window.py", b'from pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).with_name("review_window.py")), run_name="__main__")\n')
+            add(code+"voting_window.py", b'import sys\nsys.dont_write_bytecode = True\nfrom pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).with_name("review_window.py")), run_name="__main__")\n')
         for path in sorted((HERE/"app").rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
                 add(code+path.relative_to(HERE/"app").as_posix(), path.read_bytes())
@@ -51,6 +81,8 @@ def build(platform, base, destination):
         for dest, path in [("Read me.txt", HERE/"Read me.txt"), ("LICENSE.txt", HERE.parent/"LICENSE"),
                            ("NOTICE.txt", HERE.parent/"NOTICE.txt")]:
             add(docs+dest, path.read_bytes())
+    if mac:
+        seal_mac_archive(output)
     with ZipFile(output) as check:
         assert check.testzip() is None
         check.getinfo(code+"review_window.py")

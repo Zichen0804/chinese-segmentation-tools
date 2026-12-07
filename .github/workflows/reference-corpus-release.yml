@@ -63,7 +63,12 @@ jobs:
           mkdir smoke
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             /usr/bin/ditto -x -k dist/*.zip smoke
-            app="smoke/Chinese Review.app/Contents/Resources"
+            bundle="$PWD/smoke/Chinese Review.app"
+            /usr/bin/codesign --verify --deep --strict --verbose=2 "$bundle"
+            /usr/bin/swift reference-corpus/mac_launch_check.swift "$bundle"
+            /usr/bin/codesign --verify --deep --strict "$bundle"
+            export PYTHONDONTWRITEBYTECODE=1
+            app="$bundle/Contents/Resources"
             "$app/runtime/bin/python3.10" reference-corpus/smoke.py "$app/app" core-models
           else
             python -m zipfile -e "$(ls dist/*.zip)" smoke
@@ -100,5 +105,5 @@ jobs:
             exit 0
           fi
           gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Chinese Review $version — skip sentences and export partial reviews" \
-            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. Skip individual sentences or export the whole corpus at any point. Choose Original or Vote for pending sentences. Explicit skips retain Original, and you can resume review later. The macOS application is not notarized. First use may download model packages and weights."
+            --title "Chinese Review $version — macOS app bundle fix" \
+            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. The Mac app now carries an ad-hoc bundle signature, verified after ZIP extraction, and is launch-tested on Apple Silicon. It is not Apple-notarized. Both platforms support skipping sentences and exporting partial reviews. First use may download model packages and weights."
