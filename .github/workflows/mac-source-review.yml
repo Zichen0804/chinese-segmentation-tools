@@ -27,7 +27,8 @@ jobs:
         run: |
           curl -fL --retry 3 https://www.python.org/ftp/python/3.10.11/python-3.10.11-macos11.pkg -o "$RUNNER_TEMP/python.pkg"
           pkgutil --check-signature "$RUNNER_TEMP/python.pkg" | tee "$RUNNER_TEMP/python-signature.txt"
-          grep -F 'Developer ID Installer: Python Software Foundation' "$RUNNER_TEMP/python-signature.txt"
+          spctl --assess --type install --verbose=2 "$RUNNER_TEMP/python.pkg"
+          grep -F 'Developer ID Installer: Ned Deily (DJ3H93M7VJ)' "$RUNNER_TEMP/python-signature.txt"
           sudo installer -pkg "$RUNNER_TEMP/python.pkg" -target /
       - name: Start the source ZIP and test reviewing, skipping and export
         run: |
