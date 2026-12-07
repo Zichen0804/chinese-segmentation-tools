@@ -1,4 +1,4 @@
-"""Read corpus files and connect five cached tokenizer predictions to the review."""
+"""Read corpus files and connect tokenizer predictions to the review."""
 from dataclasses import dataclass
 import gzip
 import json
@@ -8,9 +8,10 @@ import re
 import tempfile
 
 from conllu_input import projected_lines
+from extra_voters import LABELS, Options, run_corenlp
 from legacy_doc import legacy_lines
 import review
-from setup_runtime import data_dir, interpreter, prepare, run_command
+from setup_runtime import data_dir, interpreter, prepare, prepare_pkuseg, run_command
 from tok_export import Layout
 import voting
 from word_input import END, word_lines
@@ -109,12 +110,15 @@ def plain_input(path, lines, mode):
     return Input(sentences)
 
 
-def predictions(sentences, log):
+def predictions(sentences, log, options=Options()):
+    options.check()
     project = data_dir()
     cache = project / "votes-cache"
     key = voting.fingerprint(sentences)
     ids = {s.sid for s in sentences}
     result = {}
+    engines = voting.ENGINES + (("pkuseg",) if options.pkuseg else ())
+    total = len(engines) + int(bool(options.corenlp))
     ready = False
     env = {**os.environ, "PYTHONIOENCODING":"utf-8", "PYTHONUTF8":"1", "PYTHONNOUSERSITE":"1"}
     for var in ("PYTHONHOME", "PYTHONPATH"):
@@ -122,26 +126,35 @@ def predictions(sentences, log):
     with tempfile.TemporaryDirectory() as temp:
         batch = Path(temp)/"sentences.json"
         voting.put_json(batch, [[s.sid, s.text, s.words] for s in sentences])
-        for i, engine in enumerate(voting.ENGINES, 1):
+        for i, engine in enumerate(engines, 1):
             path = voting.cache_file(cache, engine, key)
-            log(f"{i}/5  {engine.upper()} — checking predictions")
+            log(f"{i}/{total}  {engine.upper()} — checking predictions")
             try:
                 entry = voting.read_cache(path, engine, key, ids)
             except (FileNotFoundError, ValueError, KeyError, TypeError):
-                if not ready:
-                    prepare(project, log)
-                    ready = True
-                python = interpreter(project, ".lac" if engine == "lac" else ".nlp")
-                log(f"{i}/5  {engine.upper()} — tokenizing {len(sentences)} sentences")
+                if engine == "pkuseg":
+                    python = prepare_pkuseg(project, log, env)
+                else:
+                    if not ready:
+                        prepare(project, log)
+                        ready = True
+                    python = interpreter(project, ".lac" if engine == "lac" else ".nlp")
+                log(f"{i}/{total}  {engine.upper()} — tokenizing {len(sentences)} sentences")
                 run_command([python, "-u", APP/"predict_worker.py", batch, engine, cache],
                             project, log, env)
                 entry = voting.read_cache(path, engine, key, ids)
             result[engine] = entry["tokens"]
+        if options.corenlp:
+            log(f"{len(result)+1}/{total}  Stanford CoreNLP — running Chinese segmentation")
+            result["corenlp"] = run_corenlp(options.corenlp, sentences, log)
     return result
 
 
-def reviewed_sentences(corpus, log):
-    predictions_by_engine = predictions(corpus.sentences, log)
+def reviewed_sentences(corpus, log, options=Options()):
+    predictions_by_engine = predictions(corpus.sentences, log, options)
+    count = len(predictions_by_engine)
+    panel = ', '.join(LABELS[name] for name in predictions_by_engine)
+    summary = f'{count} voters ({panel}). Majority: {count // 2 + 1}/{count}.'
     items = []
     for src in corpus.sentences:
         raw = {name: entries[src.sid] for name, entries in predictions_by_engine.items()}
@@ -153,6 +166,7 @@ def reviewed_sentences(corpus, log):
             raise ValueError(f"{src.sid}: {baseline} does not cover the input text. {exc}") from exc
         locked = corpus.layout.cuts[src.sid] if corpus.layout else ()
         vote, _, status = voting.compare(voting.Sentence(src.sid, src.text, original), raw, locked)
+        status = summary if status == 'aligned' else status + '. ' + summary
         items.append(review.Sentence(src.sid, src.text, status,
                                      {baseline: tuple(original), "Vote": tuple(vote)}, baseline))
     return items

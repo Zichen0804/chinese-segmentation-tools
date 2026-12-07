@@ -1,4 +1,4 @@
-name: Release Chinese Review 1.0
+name: Release Chinese Review
 on:
   push:
     branches: [main]
@@ -42,20 +42,33 @@ jobs:
           gh release download "$TAG" --pattern "$BASE" --dir base --repo "$GITHUB_REPOSITORY"
           python -c "import hashlib, pathlib, os; assert hashlib.sha256((pathlib.Path('base')/os.environ['BASE']).read_bytes()).hexdigest() == os.environ['DIGEST']"
           python reference-corpus/package.py "$PLATFORM" "base/$BASE" dist
-      - name: Test the packaged interface and token export
+      - name: Obtain Stanford CoreNLP and its Chinese model for native verification
+        shell: bash
+        run: |
+          cat > core-test.xml <<'POM'
+          <project xmlns="http://maven.apache.org/POM/4.0.0">
+            <modelVersion>4.0.0</modelVersion><groupId>test</groupId><artifactId>seg</artifactId><version>1</version>
+            <dependencies>
+              <dependency><groupId>edu.stanford.nlp</groupId><artifactId>stanford-corenlp</artifactId><version>4.5.8</version></dependency>
+              <dependency><groupId>edu.stanford.nlp</groupId><artifactId>stanford-corenlp</artifactId><version>4.5.8</version><classifier>models-chinese</classifier></dependency>
+            </dependencies>
+          </project>
+          POM
+          mvn -B -q -f core-test.xml dependency:copy-dependencies -DoutputDirectory=core-models
+      - name: Test packaged review, export and both added voters
         shell: bash
         run: |
           mkdir smoke
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             /usr/bin/ditto -x -k dist/*.zip smoke
             app="smoke/Chinese Review.app/Contents/Resources"
-            "$app/runtime/bin/python3.10" reference-corpus/smoke.py "$app/app"
+            "$app/runtime/bin/python3.10" reference-corpus/smoke.py "$app/app" core-models
           else
             python -m zipfile -e "$(ls dist/*.zip)" smoke
             app="smoke/Chinese Review"
             export TCL_LIBRARY="$(cygpath -aw "$app/runtime/tcl/tcl8.6")"
             export TK_LIBRARY="$(cygpath -aw "$app/runtime/tcl/tk8.6")"
-            "$app/runtime/python.exe" reference-corpus/smoke.py "$app/app"
+            "$app/runtime/python.exe" reference-corpus/smoke.py "$app/app" core-models
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -78,6 +91,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Chinese Review 1.0.0 — Chinese reference corpus development" \
-            --notes "Windows x64 and Apple Silicon macOS builds of the combined five-tokenizer voting and manual word-segmentation tool. Open .tok, .conllu, .txt, .doc or .docx, review each sentence and export a ten-column .tok reference corpus. The macOS application is not notarized. First use may download model packages and weights."
+          gh release create v1.1.0 dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Chinese Review 1.1.0 — PKUSEG and Stanford CoreNLP" \
+            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. Open .tok, .conllu, .txt, .doc or .docx, review each sentence and export a ten-column .tok reference corpus. The macOS application is not notarized. First use may download model packages and weights."

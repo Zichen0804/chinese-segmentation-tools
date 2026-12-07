@@ -42,3 +42,54 @@ with tempfile.TemporaryDirectory() as temp:
     win.session.db.close()
 root.destroy()
 print("Bundled Python, Tk, editor, save and ten-column export passed.", sys.version, platform.machine())
+
+from unittest.mock import patch
+import voting
+from corpus import Input, reviewed_sentences
+from extra_voters import corenlp_words
+
+source = voting.Sentence("s1", "北京欢迎你。", ["北京", "欢迎", "你", "。"])
+alternative = ["北", "京", "欢迎", "你", "。"]
+engines = (*voting.ENGINES, "pkuseg", "corenlp")
+for n in range(5, 8):
+    for support in [n // 2, n // 2 + 1]:
+        raw = {name: {"s1": alternative if i < support else source.words}
+               for i, name in enumerate(engines[:n])}
+        with patch("corpus.predictions", return_value=raw):
+            result, = reviewed_sentences(Input([source]), print)
+        assert list(result.vote) == (alternative if 2 * support > n else source.words)
+        assert f"Majority: {n // 2 + 1}/{n}" in result.status
+tokens = [{"characterOffsetBegin": i, "characterOffsetEnd": j} for i, j in [(0, 1), (2, 4), (4, 5)]]
+assert corenlp_words({"sentences": [{"tokens": tokens}]}, "我 𠮷。") == ["我", "𠮷", "。"]
+print("Voter thresholds and UTF-16 offsets passed.")
+
+# Release jobs exercise real model inference with the Python inside each ZIP.
+if len(sys.argv) > 2:
+    import os
+    from setup_runtime import data_dir, prepare_pkuseg, run_command
+    from extra_voters import Options, run_corenlp
+    from review import validate
+
+    core = Path(sys.argv[2]).resolve()
+    Options(corenlp=core).check()
+    units = [source, voting.Sentence("s2", "我在青岛工作！", [])]
+    stanford = run_corenlp(core, units, print)
+    for unit in units:
+        validate(unit.text, stanford[unit.sid])
+        assert len(stanford[unit.sid]) > 1
+
+    app = Path(sys.argv[1]).resolve()
+    project = data_dir()
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    python = prepare_pkuseg(project, print, env)
+    with tempfile.TemporaryDirectory() as temp:
+        cache = Path(temp)
+        batch = cache / "units.json"
+        voting.put_json(batch, [[unit.sid, unit.text, unit.words] for unit in units])
+        run_command([python, "-u", app / "predict_worker.py", batch, "pkuseg", cache], project, print, env)
+        key = voting.fingerprint(units)
+        entry = voting.read_cache(voting.cache_file(cache, "pkuseg", key), "pkuseg", key, {"s1", "s2"})
+        for unit in units:
+            validate(unit.text, entry["tokens"][unit.sid])
+            assert len(entry["tokens"][unit.sid]) > 1
+    print("PKUSEG mixed and Stanford Chinese segmentation passed on", platform.machine())

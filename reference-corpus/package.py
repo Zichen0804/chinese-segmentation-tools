@@ -1,4 +1,4 @@
-"""Repackage the published native CPython runtimes with the v1.0 review application."""
+"""Repackage the published native CPython runtimes with the review application."""
 import argparse
 from copy import copy
 from pathlib import Path
@@ -7,7 +7,7 @@ import stat
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
-VERSION = "1.0.0"
+VERSION = (HERE / "VERSION").read_text().strip()
 
 
 def build(platform, base, destination):
@@ -40,7 +40,7 @@ def build(platform, base, destination):
             info = plistlib.loads(src.read(old+"Info.plist"))
             info.update(CFBundleExecutable="ChineseReview", CFBundleName="Chinese Review",
                         CFBundleDisplayName="Chinese Review", CFBundleIdentifier="org.udiscourse.referencecorpus",
-                        CFBundleShortVersionString=VERSION, CFBundleVersion="1")
+                        CFBundleShortVersionString=VERSION, CFBundleVersion=VERSION)
             add(new+"Info.plist", plistlib.dumps(info))
             # The existing arm64 launcher's relative script path is voting_window.py.
             add(code+"voting_window.py", b'from pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).with_name("review_window.py")), run_name="__main__")\n')

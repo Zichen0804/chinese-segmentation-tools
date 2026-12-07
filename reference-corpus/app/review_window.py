@@ -14,7 +14,7 @@ from tok_export import BoundaryError, export_tok
 class Window:
     def __init__(self,root,storage=None):
         self.root=root;self.storage=storage;self.session=None;self.index=0;self.folder=None
-        root.title("Chinese Review 1.0")
+        root.title("Chinese Review 1.1")
         root.geometry(f"{min(980, root.winfo_screenwidth()-36)}x{min(720, root.winfo_screenheight()-90)}")
         root.minsize(680, 500)
         self.layout = None

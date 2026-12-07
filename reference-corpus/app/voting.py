@@ -1,4 +1,4 @@
-"""Chinese Voting readers, model workers, and five-tokenizer majority comparison."""
+"""Chinese Voting readers, model workers, and strict-majority tokenizer comparison."""
 from collections import Counter
 from dataclasses import dataclass
 import hashlib
@@ -114,6 +114,7 @@ SETTINGS = {
     'jieba': 'accurate mode, HMM on, stock dictionary',
     'hanlp': 'CTB9_TOK_ELECTRA_SMALL, CPU',
     'thulac': 'seg_only=True, T2S=False, filt=False',
+    'pkuseg': 'PKUSEG mixed v0.0.16, spacy-pkuseg 1.0.1',
     'lac': 'Baidu LAC, seg mode, CPU',
 }
 
@@ -150,8 +151,10 @@ def load(name):
         model = thulac.thulac(seg_only=True, T2S=False, filt=False)
         def tokenize(text):
             return [pair[0] for pair in model.cut(text)]
+    elif name == 'pkuseg':
+        from pku_model import load_mixed
+        tokenize = load_mixed()
     elif name == 'lac':
-        import sys
         import paddle
         if paddle.__version__ == '2.6.2':
             # LAC 2.1.2 uses the inference classes under their pre-2.6 import path.
@@ -162,7 +165,7 @@ def load(name):
         tokenize = LAC(mode='seg', use_cuda=False).run
     else:
         raise ValueError(f'Unknown voter {name!r}')
-    package = {'combo':'combo-seg','lac':'LAC'}.get(name,name)
+    package = {'combo':'combo-seg','lac':'LAC','pkuseg':'spacy-pkuseg'}.get(name,name)
     return tokenize, version(package)
 
 

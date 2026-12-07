@@ -113,3 +113,21 @@ def prepare(folder, log):
             run_command([python,"-c",smoke,APP],folder,log,env)
             done.touch()
         ready.touch()
+
+
+def prepare_pkuseg(folder, log, env):
+    requirements = ["numpy==1.26.4", "spacy-pkuseg==1.0.1", "requests>=2.31,<3"]
+    name = ".pkuseg"
+    python = interpreter(folder, name)
+    marker = folder / (name + "-1.ready")
+    folder.mkdir(parents=True, exist_ok=True)
+    with setup_lock(folder):
+        if not (marker.is_file() and python.is_file()):
+            # Cache hits for the five existing voters may skip the main runtime setup.
+            base = folder / "runtime"
+            run_command([console_python(base if base.is_dir() else archive_runtime()), "-m", "venv",
+                         folder / name], folder, log, env)
+            run_command([python, "-m", "pip", "install", "--progress-bar", "off", *requirements],
+                        folder, log, env)
+            marker.touch()
+    return python

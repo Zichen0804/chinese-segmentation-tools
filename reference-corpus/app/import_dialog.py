@@ -3,10 +3,11 @@ from pathlib import Path
 from queue import Queue, Empty
 from threading import Event, Thread
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 
 from corpus import Input, plain_input, read_file, reviewed_sentences
+from extra_voters import Options
 from word_input import END
 
 
@@ -115,10 +116,55 @@ class ImportDialog:
                 return
             panel.destroy()
             self.vote(corpus)
-        ttk.Button(panel, text="Run voting", command=start).pack(side="right")
+        ttk.Button(panel, text="Choose voters", command=start).pack(side="right")
 
     def vote(self, corpus):
-        self.status.set(f"Preparing five-tokenizer comparison for {len(corpus.sentences)} review units…")
+        self.status.set("Choose voters for this corpus")
+        self.log.pack_forget()
+        panel = ttk.Frame(self.body)
+        panel.pack(fill="both", expand=True, before=self.actions)
+        ttk.Label(panel, text="Always included: COMBO-SEG, Jieba, HanLP, THULAC, Baidu LAC").pack(anchor="w")
+        pku = tk.BooleanVar(value=True)
+        ttk.Checkbutton(panel, text="PKUSEG (mixed-domain model)", variable=pku).pack(anchor="w", pady=5)
+        core = tk.StringVar()
+        row = ttk.Frame(panel)
+        row.pack(fill="x", pady=(8, 2))
+
+        def choose():
+            path = filedialog.askdirectory(parent=self.window, title="CoreNLP folder with Chinese model JAR")
+            if path:
+                core.set(path)
+
+        ttk.Button(row, text="Add Stanford CoreNLP…", command=choose).pack(side="left")
+        ttk.Button(row, text="Remove CoreNLP", command=lambda: core.set("")).pack(side="left", padx=4)
+        ttk.Label(panel, textvariable=core, wraplength=560).pack(anchor="w")
+        ttk.Label(panel, text="CoreNLP requires Java and a local CoreNLP folder with the matching Chinese models JAR.",
+                  wraplength=550).pack(anchor="w", pady=6)
+
+        def refresh(*_):
+            n = 5 + int(pku.get()) + int(bool(core.get()))
+            start_button.configure(text=f"Run voting ({n} voters, majority {n // 2 + 1})")
+
+        def start():
+            options = Options(pkuseg=pku.get(), corenlp=Path(core.get()) if core.get() else None)
+            try:
+                options.check()
+            except ValueError as exc:
+                messagebox.showerror("Check voter setup", str(exc), parent=self.window)
+                return
+            panel.destroy()
+            start_button.destroy()
+            self.log.pack(fill="both", expand=True, before=self.actions)
+            self.status.set(f"Preparing voting for {len(corpus.sentences)} review units…")
+            self.run_vote(corpus, options)
+
+        start_button = ttk.Button(self.actions, command=start)
+        start_button.pack(side="right")
+        pku.trace_add("write", refresh)
+        core.trace_add("write", refresh)
+        refresh()
+
+    def run_vote(self, corpus, options):
         def done(sentences):
             self.window.destroy()
             self.finished(self.path, sentences, corpus.layout)
@@ -126,4 +172,4 @@ class ImportDialog:
             if self.cancel.is_set():
                 raise InterruptedError("Import cancelled.")
             self.events.put(("log", line))
-        self.run(lambda: reviewed_sentences(corpus, progress), done)
+        self.run(lambda: reviewed_sentences(corpus, progress, options), done)

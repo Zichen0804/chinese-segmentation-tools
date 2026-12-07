@@ -1,4 +1,4 @@
-Chinese Review 1.0.0 — Chinese word segmentation for reference corpus development
+Chinese Review 1.1.0 — Chinese word segmentation for reference corpus development
 
 Extract the entire ZIP. On Windows x64, open Chinese Review.exe. On Apple
 silicon, move Chinese Review.app into Applications and open it. Select Open corpus.
@@ -8,7 +8,7 @@ Supported files: .tok, .conllu, .doc, .docx and .txt.
 Original segmentation
 • Numbered .tok rows and CoNLL-U use the supplied word forms.
 • For raw text, the program runs COMBO-SEG first. Its output is both
-  Original (COMBO-SEG) and the COMBO-SEG contribution to the five-way vote.
+  Original (COMBO-SEG) and the COMBO-SEG contribution to the vote.
 • The program recognizes unspaced Chinese prose ending in sentence
   punctuation. When the spacing convention needs interpretation, the preview
   offers Raw text or Words separated by spaces or tabs. Plain .tok and .txt
@@ -23,12 +23,22 @@ Original segmentation
   Conversion runs on a temporary copy/output. Image-only scans need OCR first.
 
 Voting
-The program runs COMBO-SEG, Jieba, HanLP, THULAC, and Baidu LAC in that
-order. Within a disagreement span, at least three must agree on the same
-segmentation to change the original. A character mismatch retains the
-original sentence, as in Chinese Voting. Existing discourse-unit starts
-are protected. Each model's successful predictions are cached per corpus.
-Opening the same input again can reuse them and resume saved decisions.
+The five original voters are COMBO-SEG, Jieba, HanLP, THULAC and Baidu LAC.
+PKUSEG is selected by default. It runs the PKU mixed-domain model with the
+portable spacy-pkuseg binding. Each tokenizer contributes one vote.
+
+• Stanford CoreNLP: install Java, download the Stanford CoreNLP distribution
+  and place the matching Chinese models JAR beside the program JAR. Choose
+  CoreNLP folder… and select that folder. Each review unit is segmented locally.
+  CoreNLP downloads: https://stanfordnlp.github.io/CoreNLP/download.html
+
+Within each disagreement span the same proposed token sequence needs 3/5,
+4/6 or 4/7 votes to change Original. A tie keeps Original. A tokenizer
+character mismatch retains the original sentence and flags the offending tool.
+Existing discourse-unit starts are protected. A selected engine failing to
+run stops the comparison. Reopen to retry or change the selection. The five
+original voters and PKUSEG reuse successful per-corpus predictions. Saved review
+decisions resume when the input, Original and voted segmentations match.
 
 Python is bundled. First use may require internet access, several GB of
 disk space and time for package/model downloads. Existing Chinese Voting
