@@ -1,0 +1,83 @@
+name: Release Chinese Review 1.0
+on:
+  push:
+    branches: [main]
+    paths: ['reference-corpus/VERSION']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+            base: Chinese_Review_Windows_x64.zip
+            tag: v0.1.0
+            sha: e3759101b3ebb635889f9b30fe9144948350f8306c7eb810e3efb480db74e663
+          - platform: mac
+            os: macos-15
+            base: Chinese_Voting_Mac_Apple_Silicon.zip
+            tag: v0.1.2
+            sha: 807a88dae4b779e4f41c8749fa01fd0e3db7270151f03cd150377eb8c74b87f2
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build from the verified native runtime
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ matrix.base }}
+          TAG: ${{ matrix.tag }}
+          DIGEST: ${{ matrix.sha }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          gh release download "$TAG" --pattern "$BASE" --dir base --repo "$GITHUB_REPOSITORY"
+          python -c "import hashlib, pathlib, os; assert hashlib.sha256((pathlib.Path('base')/os.environ['BASE']).read_bytes()).hexdigest() == os.environ['DIGEST']"
+          python reference-corpus/package.py "$PLATFORM" "base/$BASE" dist
+      - name: Test the packaged interface and token export
+        shell: bash
+        run: |
+          mkdir smoke
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            /usr/bin/ditto -x -k dist/*.zip smoke
+            app="smoke/Chinese Review.app/Contents/Resources"
+            "$app/runtime/bin/python3.10" reference-corpus/smoke.py "$app/app"
+          else
+            python -m zipfile -e "$(ls dist/*.zip)" smoke
+            app="smoke/Chinese Review"
+            export TCL_LIBRARY="$(cygpath -aw "$app/runtime/tcl/tcl8.6")"
+            export TK_LIBRARY="$(cygpath -aw "$app/runtime/tcl/tk8.6")"
+            "$app/runtime/python.exe" reference-corpus/smoke.py "$app/app"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.platform }}
+          path: dist/*.zip
+          compression-level: 0
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - name: Publish both assets together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Chinese Review 1.0.0 — Chinese reference corpus development" \
+            --notes "Windows x64 and Apple Silicon macOS builds of the combined five-tokenizer voting and manual word-segmentation tool. Open .tok, .conllu, .txt, .doc or .docx, review each sentence and export a ten-column .tok reference corpus. The macOS application is not notarized. First use may download model packages and weights."

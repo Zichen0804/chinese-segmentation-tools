@@ -1,0 +1,11 @@
+combo-seg==0.1.6
+jieba==0.42.1
+hanlp==2.1.0
+thulac==0.2.2
+transformers==4.46.3
+peft==0.13.2
+accelerate==1.4.0
+huggingface-hub==0.30.2
+numpy==1.26.4
+setuptools==75.8.0
+XlsxWriter>=3.2,<4

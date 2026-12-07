@@ -1,10 +1,21 @@
 # Chinese Segmentation Tools
 
+**Chinese Review 1.0** combines five-tokenizer voting and manual word segmentation for developing a human-reviewed Chinese reference corpus. Open a corpus directly, compare the original boundaries and the vote, and use the character-gap editor to record the final tokens.
+
+| Platform | Version 1.0.0 download |
+| --- | --- |
+| Windows x64 | [Chinese Review for Windows](https://github.com/Zichen0804/chinese-segmentation-tools/releases/download/v1.0.0/Chinese_Review_1.0.0_Windows_x64.zip) |
+| macOS 12+ on Apple Silicon | [Chinese Review for Apple Silicon](https://github.com/Zichen0804/chinese-segmentation-tools/releases/download/v1.0.0/Chinese_Review_1.0.0_macOS_arm64.zip) |
+
+Extract the ZIP and open Chinese Review. On Mac, move the app to Applications. Open a `.tok`, `.conllu`, `.txt`, `.doc`, or `.docx` file. Supplied tokens become Original. For raw text, COMBO-SEG supplies Original and casts one of the five votes. Select **Keep original**, **Keep vote**, or **Enter my own**. The manual editor includes undo and a 36-topic Chinese segmentation guide. Save each sentence and export a ten-column UTF-8 `.tok` file. See the [usage notes](reference-corpus/Read%20me.txt) and [version 1.0.0 release](https://github.com/Zichen0804/chinese-segmentation-tools/releases/tag/v1.0.0). Both downloads include Python. First use may download model packages and weights.
+
+## Earlier applications (0.x)
+
 Two desktop applications for comparing Chinese word boundaries and recording human revisions. Chinese Voting produces a tokenized corpus and an Excel audit. Chinese Review opens that audit and lets a reviewer accept or correct each sentence.
 
 ## Download
 
-Open **Releases** on the repository page and expand **Assets**. Download one ZIP for each app.
+Open the [0.1.1 release](https://github.com/Zichen0804/chinese-segmentation-tools/releases/tag/v0.1.1) for the standalone apps, or [0.1.2](https://github.com/Zichen0804/chinese-segmentation-tools/releases/tag/v0.1.2) for the updated Mac voting app. Expand **Assets**. Download one ZIP for each app.
 
 | Computer | Chinese Voting | Chinese Review |
 | --- | --- | --- |

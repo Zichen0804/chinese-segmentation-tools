@@ -1,0 +1,67 @@
+"""Repackage the published native CPython runtimes with the v1.0 review application."""
+import argparse
+from copy import copy
+from pathlib import Path
+import plistlib
+import stat
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+HERE = Path(__file__).resolve().parent
+VERSION = "1.0.0"
+
+
+def build(platform, base, destination):
+    mac = platform == "mac"
+    name = "macOS_arm64" if mac else "Windows_x64"
+    output = destination / f"Chinese_Review_{VERSION}_{name}.zip"
+    old = "Chinese Voting.app/Contents/" if mac else "Chinese Review/"
+    new = "Chinese Review.app/Contents/" if mac else "Chinese Review/"
+    runtime = "Resources/runtime/" if mac else "runtime/"
+    launcher = "MacOS/ChineseVoting" if mac else "Chinese Review.exe"
+    code = new + ("Resources/app/" if mac else "app/")
+    destination.mkdir(parents=True, exist_ok=True)
+    with ZipFile(base) as src, ZipFile(output, "w", compression=ZIP_DEFLATED) as out:
+        def add(path, data):
+            info = ZipInfo(path, (2026, 12, 7, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = (stat.S_IFREG | 0o644) << 16
+            info.compress_type = ZIP_DEFLATED
+            out.writestr(info, data)
+
+        for entry in src.infolist():
+            if not entry.filename.startswith(old):
+                continue
+            rel = entry.filename[len(old):]
+            if rel.startswith(runtime) or rel == launcher:
+                z = copy(entry)
+                z.filename = new + ("MacOS/ChineseReview" if mac and rel == launcher else rel)
+                out.writestr(z, src.read(entry))
+        if mac:
+            info = plistlib.loads(src.read(old+"Info.plist"))
+            info.update(CFBundleExecutable="ChineseReview", CFBundleName="Chinese Review",
+                        CFBundleDisplayName="Chinese Review", CFBundleIdentifier="org.udiscourse.referencecorpus",
+                        CFBundleShortVersionString=VERSION, CFBundleVersion="1")
+            add(new+"Info.plist", plistlib.dumps(info))
+            # The existing arm64 launcher's relative script path is voting_window.py.
+            add(code+"voting_window.py", b'from pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).with_name("review_window.py")), run_name="__main__")\n')
+        for path in sorted((HERE/"app").rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                add(code+path.relative_to(HERE/"app").as_posix(), path.read_bytes())
+        docs = "" if mac else new
+        for dest, path in [("Read me.txt", HERE/"Read me.txt"), ("LICENSE.txt", HERE.parent/"LICENSE"),
+                           ("NOTICE.txt", HERE.parent/"NOTICE.txt")]:
+            add(docs+dest, path.read_bytes())
+    with ZipFile(output) as check:
+        assert check.testzip() is None
+        check.getinfo(code+"review_window.py")
+        check.getinfo(new+("Resources/runtime/bin/python3.10" if mac else "runtime/python.exe"))
+    return output
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("platform", choices=("mac", "windows"))
+    parser.add_argument("base", type=Path)
+    parser.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    print(build(args.platform, args.base, args.destination))

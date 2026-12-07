@@ -1,0 +1,60 @@
+Chinese Review 1.0.0 — Chinese word segmentation for reference corpus development
+
+Extract the entire ZIP. On Windows x64, open Chinese Review.exe. On Apple
+silicon, move Chinese Review.app into Applications and open it. Select Open corpus.
+The macOS build targets macOS 12 or later and is not notarized.
+Supported files: .tok, .conllu, .doc, .docx and .txt.
+
+Original segmentation
+• Numbered .tok rows and CoNLL-U use the supplied word forms.
+• For raw text, the program runs COMBO-SEG first. Its output is both
+  Original (COMBO-SEG) and the COMBO-SEG contribution to the five-way vote.
+• The program recognizes unspaced Chinese prose ending in sentence
+  punctuation. When the spacing convention needs interpretation, the preview
+  offers Raw text or Words separated by spaces or tabs. Plain .tok and .txt
+  also offer One token per line, with blank lines separating sentences.
+  Select Raw text for ordinary spaces in text such as “我在 New York 工作。”
+• Raw input is divided at line breaks and Chinese sentence-final punctuation,
+  including ! and ?. The space-separated option uses one sentence per line.
+• Text input supports UTF-8 (with or without BOM), UTF-16 with BOM, and GB18030.
+• .docx reads body text and table cells. Legacy .doc conversion uses local
+  macOS textutil, LibreOffice, or (on Windows) Microsoft Word or COM-compatible
+  WPS Writer.
+  Conversion runs on a temporary copy/output. Image-only scans need OCR first.
+
+Voting
+The program runs COMBO-SEG, Jieba, HanLP, THULAC, and Baidu LAC in that
+order. Within a disagreement span, at least three must agree on the same
+segmentation to change the original. A character mismatch retains the
+original sentence, as in Chinese Voting. Existing discourse-unit starts
+are protected. Each model's successful predictions are cached per corpus.
+Opening the same input again can reuse them and resume saved decisions.
+
+Python is bundled. First use may require internet access, several GB of
+disk space and time for package/model downloads. Existing Chinese Voting
+model environments for this user account are reused when compatible.
+On macOS, if a HanLP model download fails, the app offers a browser download
+or a previously downloaded ZIP and verifies it before continuing.
+The import window displays the active step and error details if it fails.
+Cancel takes effect when the active operation next reports progress or ends.
+
+Review and export
+Compare Original and Voting result. Yellow marks differing word spans.
+Choose Keep original, Keep vote, or Enter my own. The manual editor on the
+right starts with the vote. Click a dot to split or a green bar to merge.
+Arrow keys select a gap; Space toggles it. Undo and the 36-topic Chinese
+segmentation guide are available in the panel. Save decision & continue
+records the sentence and any note locally.
+
+After every sentence has a saved decision, Export .tok writes one UTF-8
+ten-column token file. A numbered source .tok carries its layout, document
+IDs and supported Seg=B-seg / Seg=O labels directly into the export.
+CoNLL-U produces token-only blocks with sentence metadata and supported
+Seg labels. Unannotated text uses _ for missing annotations. The input file
+is protected from replacement. For document-level DISRPT .tok the released
+sentence index or a matching adjacent .conllu supplies sentence boundaries.
+For unfamiliar files without sentence boundaries, an input block is one
+review unit.
+
+Application source is in app/ on Windows and Contents/Resources/app/ on macOS. COMBO-SEG 0.1.6 (GPL-3.0-or-later) is bundled
+as a wheel. See LICENSE.txt, the wheel metadata, and the runtime notices.
