@@ -21,6 +21,10 @@ def seal_mac_archive(archive):
         staging = Path(temp) / "payload"
         subprocess.run(["/usr/bin/ditto", "-x", "-k", archive, staging], check=True)
         app = staging / "Chinese Review.app"
+        launcher = app / "Contents" / "MacOS" / "ChineseReview"
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["/usr/bin/xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0",
+                        "-Wall", "-Wextra", "-Werror", "-Os", HERE / "mac_launcher.c", "-o", launcher], check=True)
         runtime = app / "Contents" / "Resources" / "runtime"
         # This runtime contains arm64 Mach-O executables, dylibs and extension modules.
         # Symlinks must stay symlinks. The outer signature seals the launcher and resources.
@@ -46,7 +50,7 @@ def build(platform, base, destination):
     old = "Chinese Voting.app/Contents/" if mac else "Chinese Review/"
     new = "Chinese Review.app/Contents/" if mac else "Chinese Review/"
     runtime = "Resources/runtime/" if mac else "runtime/"
-    launcher = "MacOS/ChineseVoting" if mac else "Chinese Review.exe"
+    launcher = "Chinese Review.exe"
     code = new + ("Resources/app/" if mac else "app/")
     destination.mkdir(parents=True, exist_ok=True)
     with ZipFile(base) as src, ZipFile(output, "w", compression=ZIP_DEFLATED) as out:
@@ -61,19 +65,16 @@ def build(platform, base, destination):
             if not entry.filename.startswith(old):
                 continue
             rel = entry.filename[len(old):]
-            if rel.startswith(runtime) or rel == launcher:
+            if rel.startswith(runtime) or (not mac and rel == launcher):
                 z = copy(entry)
-                z.filename = new + ("MacOS/ChineseReview" if mac and rel == launcher else rel)
+                z.filename = new + rel
                 out.writestr(z, src.read(entry))
         if mac:
             info = plistlib.loads(src.read(old+"Info.plist"))
             info.update(CFBundleExecutable="ChineseReview", CFBundleName="Chinese Review",
                         CFBundleDisplayName="Chinese Review", CFBundleIdentifier="org.udiscourse.referencecorpus",
-                        CFBundleShortVersionString=VERSION, CFBundleVersion=VERSION,
-                        LSEnvironment={"PYTHONDONTWRITEBYTECODE": "1"})
+                        CFBundleShortVersionString=VERSION, CFBundleVersion=VERSION)
             add(new+"Info.plist", plistlib.dumps(info))
-            # The existing arm64 launcher's relative script path is voting_window.py.
-            add(code+"voting_window.py", b'import sys\nsys.dont_write_bytecode = True\nfrom pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).with_name("review_window.py")), run_name="__main__")\n')
         for path in sorted((HERE/"app").rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
                 add(code+path.relative_to(HERE/"app").as_posix(), path.read_bytes())
