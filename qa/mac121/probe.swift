@@ -12,6 +12,7 @@ if ["ocr","allow-download"].contains(args[1]) {
     if args[1] == "allow-download" {
         let observations = request.results ?? []
         let labels = observations.compactMap { $0.topCandidates(1).first?.string }
+        print("Safari sheet:", labels.joined(separator:" | "))
         guard labels.joined(separator:" ").contains("allow downloads on"),
               labels.joined(separator:" ").contains("githubusercontent.com"),
               let allow = observations.first(where: { $0.topCandidates(1).first?.string == "Allow" }) else {

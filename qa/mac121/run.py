@@ -54,7 +54,8 @@ cmd("spctl","--status")
 cmd("defaults","write","com.apple.Safari","AutoOpenSafeDownloads","-bool","false")
 cmd("open","-a","Safari",url)
 zip_path = pub / asset
-if not wait_file(zip_path,6):
+for attempt in range(5):
+    if wait_file(zip_path,8): break
     cmd("screencapture","-x",images/"safari-question.png")
     cmd(probe,"allow-download",images/"safari-question.png")
 via_safari = wait_file(zip_path,30) and hashlib.sha256(zip_path.read_bytes()).hexdigest() == digest
