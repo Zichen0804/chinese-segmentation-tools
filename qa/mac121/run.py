@@ -54,7 +54,10 @@ cmd("spctl","--status")
 cmd("defaults","write","com.apple.Safari","AutoOpenSafeDownloads","-bool","false")
 cmd("open","-a","Safari",url)
 zip_path = pub / asset
-via_safari = wait_file(zip_path,35) and hashlib.sha256(zip_path.read_bytes()).hexdigest() == digest
+if not wait_file(zip_path,6):
+    cmd("screencapture","-x",images/"safari-question.png")
+    cmd(probe,"allow-download",images/"safari-question.png")
+via_safari = wait_file(zip_path,30) and hashlib.sha256(zip_path.read_bytes()).hexdigest() == digest
 if via_safari:
     print("BROWSER: Safari downloaded the exact release archive.")
 else:
@@ -73,7 +76,14 @@ if zip_path.parent != stage:
     cmd("ditto",zip_path,dest,check=True)
     zip_path = dest
 cmd("open","-a","Archive Utility",zip_path)
-unpacked = wait_file(app / "Contents" / "_CodeSignature" / "CodeResources",25)
+unpacked = False
+for attempt in range(25):
+    found = list(stage.glob("**/Chinese Review.app/Contents/_CodeSignature/CodeResources"))
+    if found:
+        app = found[0].parents[2]
+        unpacked = True
+        break
+    time.sleep(1)
 time.sleep(2)
 if not unpacked or not (app / "Contents/MacOS/ChineseReview").exists():
     stage = stage / "ditto-extraction"
