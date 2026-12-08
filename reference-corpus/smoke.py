@@ -138,7 +138,7 @@ if len(sys.argv) > 2:
     import os
     from setup_runtime import data_dir, prepare_pkuseg, run_command
     from extra_voters import Options, run_corenlp
-    from review import validate
+    from review import compact, validate
 
     from setup_runtime import prepare, interpreter
     # Use the same bundled runtime, setup entry point and child process as a real import.
@@ -159,7 +159,8 @@ if len(sys.argv) > 2:
             key = voting.fingerprint(units)
             entry = voting.read_cache(voting.cache_file(cache, "lac", key), "lac", key, {s.sid for s in units})
             for sentence in units:
-                validate(sentence.text, entry["tokens"][sentence.sid])
+                # compare() discards whitespace-only model outputs before aligning boundaries.
+                validate(sentence.text, [w for w in entry["tokens"][sentence.sid] if compact(w)])
             # Golden token lists from the original Baidu Paddle 2.6.2 CPU predictor.
             all_tokens = [entry["tokens"][s.sid] for s in units]
             digest = sha256(json.dumps(all_tokens, ensure_ascii=False, separators=(",",":")).encode()).hexdigest()
