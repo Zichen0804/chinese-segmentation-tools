@@ -72,14 +72,22 @@ def run_command(args, folder, log, env=None):
             proc.terminate()
             proc.wait()
             raise
-        if proc.wait():
-            raise RuntimeError("This step failed. The run log shows the package or model and the error. You can retry the run.")
+        code = proc.wait()
+        if code:
+            import signal
+            reason = f"exit {code}"
+            if code < 0 and os.name != "nt":
+                reason = f"{signal.Signals(-code).name} ({code})"
+            raise RuntimeError(f"{Path(args[0]).name}: {reason}. " + " ".join(map(str, args[1:4])))
 
 
-def prepare(folder, log):
+def prepare(folder, log, engine=".nlp"):
     folder.mkdir(parents=True, exist_ok=True)
-    ready = folder/"installed-1"
-    if ready.is_file() and all(interpreter(folder, e).exists() for e in (".nlp", ".lac")):
+    if engine not in (".nlp", ".lac"):
+        raise ValueError(engine)
+    done = folder/(engine+".ready")
+    python = interpreter(folder, engine)
+    if done.exists() and python.exists():
         return
     env = {**os.environ, "PYTHONIOENCODING":"utf-8", "PYTHONUTF8":"1", "PYTHONNOUSERSITE":"1",
            "PIP_DISABLE_PIP_VERSION_CHECK":"1", "PIP_NO_INPUT":"1"}
@@ -94,32 +102,27 @@ def prepare(folder, log):
                 stage = Path(temp)/"runtime"
                 shutil.copytree(archive_runtime(), stage, symlinks=not WINDOWS)
                 stage.rename(runtime)
-        for engine in (".nlp", ".lac"):
-            done = folder/(engine+".ready")
-            python = interpreter(folder,engine)
-            if done.exists() and python.exists():
-                continue
-            log("Setting up " + ("the four main tokenizers…" if engine == ".nlp" else "Baidu LAC…"))
-            run_command([external or console_python(runtime), "-m", "venv", folder/engine],folder,log,env)
-            pip = [python, "-m", "pip", "install", "--progress-bar", "off"]
-            run_command([*pip, "pip==25.1.1", "setuptools==75.8.0","wheel==0.45.1"],folder,log,env)
-            if engine == ".nlp":
-                intel_mac = sys.platform=="darwin" and platform.machine()=="x86_64"
-                torch = "torch==2.2.2" if intel_mac else "torch==2.6.0"
-                args = [torch]
-                if WINDOWS or sys.platform=="linux":
-                    args += ["--index-url","https://download.pytorch.org/whl/cpu"]
-                run_command([*pip,*args],folder,log,env)
-                run_command([*pip,"--prefer-binary","--find-links",APP/"wheels","-r",APP/"models.txt"],folder,log,env)
-                smoke = "import combo_seg, jieba, hanlp, thulac, xlsxwriter"
-            else:
-                run_command([*pip,"numpy==1.26.4","protobuf==3.20.2","paddlepaddle==2.6.2"],folder,log,env)
-                run_command([*pip,"--no-deps","--no-build-isolation","--find-links",APP/"wheels","LAC==2.1.2"],folder,log,env)
-                smoke = ("import sys; sys.path.insert(0, sys.argv[1]); import voting; "
-                         "segment, _ = voting.load('lac'); assert ''.join(segment('北京。')) == '北京。'")
-            run_command([python,"-c",smoke,APP],folder,log,env)
-            done.touch()
-        ready.touch()
+        log("Setting up " + ("the four main tokenizers…" if engine == ".nlp" else "Baidu LAC…"))
+        run_command([external or console_python(runtime), "-m", "venv", folder/engine],folder,log,env)
+        pip = [python, "-m", "pip", "install", "--progress-bar", "off"]
+        run_command([*pip, "pip==25.1.1", "setuptools==75.8.0","wheel==0.45.1"],folder,log,env)
+        if engine == ".nlp":
+            intel_mac = sys.platform=="darwin" and platform.machine()=="x86_64"
+            torch = "torch==2.2.2" if intel_mac else "torch==2.6.0"
+            args = [torch]
+            if WINDOWS or sys.platform=="linux":
+                args += ["--index-url","https://download.pytorch.org/whl/cpu"]
+            run_command([*pip,*args],folder,log,env)
+            run_command([*pip,"--prefer-binary","--find-links",APP/"wheels","-r",APP/"models.txt"],folder,log,env)
+            smoke = "import combo_seg, jieba, hanlp, thulac, xlsxwriter"
+        else:
+            run_command([*pip,"numpy==1.26.4","protobuf==3.20.2","paddlepaddle==2.6.2"],folder,log,env)
+            run_command([*pip,"--no-deps","--no-build-isolation","--find-links",APP/"wheels","LAC==2.1.2"],folder,log,env)
+            smoke = ("import sys; sys.path.insert(0, sys.argv[1]); import voting; "
+                     "segment, _ = voting.load('lac'); assert ''.join(segment('北京。')) == '北京。'")
+        run_command([python,"-c",smoke,APP],folder,log,env)
+        done.touch()
+
 
 
 def prepare_pkuseg(folder, log, env):

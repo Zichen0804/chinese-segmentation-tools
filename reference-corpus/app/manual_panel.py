@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Character-gap editor and guide, adapted from Chinese Annotation."""
-import json
+from i18n import tr
+from reference_ui import Guide, open_reference
 from itertools import pairwise
-from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 from tkinter.scrolledtext import ScrolledText
@@ -17,9 +17,9 @@ class ManualPanel(ttk.Frame):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=2)
         self.rowconfigure(5, weight=1)
-        ttk.Label(self, text="人工分词   Manual segmentation",
+        ttk.Label(self, text=tr("Manual segmentation"),
                   font=("TkDefaultFont", 13, "bold")).grid(sticky="w")
-        ttk.Label(self, text="点击 · 拆分，点击 │ 合并。左右键移动，空格切换。", wraplength=320
+        ttk.Label(self, text=tr("Click · to split or │ to merge. Use arrow keys and Space."), wraplength=320
                   ).grid(row=1, sticky="w", pady=6)
         self.edit = ScrolledText(self, width=1, height=5, wrap="char", takefocus=True,
                                  font=("Microsoft YaHei UI", 15), padx=8, pady=6,
@@ -33,27 +33,13 @@ class ManualPanel(ttk.Frame):
         self.edit.bind("<Right>", lambda e: self.move(1))
         self.edit.bind("<space>", lambda e: self.toggle(self.focus))
         self.edit.bind("<Control-z>", self.undo)
-        self.undo_btn = ttk.Button(self, text="撤销上一步  Undo", command=self.undo)
+        self.undo_btn = ttk.Button(self, text=tr("Undo"), command=self.undo)
         self.undo_btn.grid(row=3, sticky="e", pady=6)
-        guide = json.loads(Path(__file__).with_name("guide.json").read_text(encoding="utf-8"))
-        self.guide = guide
-        group = ttk.LabelFrame(self, text="分词手册", padding=6)
+        ttk.Button(self, text=tr("Offline HK search"), command=lambda: open_reference(self, True)).grid(row=4, sticky="w")
+        group = ttk.LabelFrame(self, text=tr("Segmentation guide"), padding=6)
         group.grid(row=5, sticky="nsew")
-        self.topic = ttk.Combobox(group, state="readonly", width=1,
-                    values=[f"{i}. {item['title']}" for i, item in enumerate(guide, 1)])
-        self.topic.pack(fill="x")
-        self.topic.current(0)
-        self.rules = ScrolledText(group, width=1, height=3, wrap="char",
-                                  font=("Microsoft YaHei UI", 11), padx=6, pady=5)
-        self.rules.pack(fill="both", expand=True, pady=(6, 0))
-        self.topic.bind("<<ComboboxSelected>>", self.show_guide)
-        self.show_guide()
-
-    def show_guide(self, event=None):
-        self.rules.configure(state="normal")
-        self.rules.delete("1.0", "end")
-        self.rules.insert("end", self.guide[self.topic.current()]["body"])
-        self.rules.configure(state="disabled")
+        self.guide = Guide(group)
+        self.guide.pack(fill="both", expand=True)
 
     def load(self, words, raw):
         self.cuts = set(offsets(words)[1:-1])
@@ -64,13 +50,26 @@ class ManualPanel(ttk.Frame):
         self.history = []
         self.focus = 1 if len(self.chars) > 1 else 0
         self.indices = {}
-        self.edit.configure(state="normal")
-        self.edit.delete("1.0", "end")
+        self.gaps = {}
+        parts = []
+        active = []
+        column = 0
+        astral = int(self.edit.tk.call("string", "length", "𠮷"))
         for i, ch in enumerate(self.chars):
             if i:
-                self.indices[i] = self.edit.index("end-1c")
-                self.insert_gap(i)
-            self.edit.insert("end", ch, ())
+                self.indices[i] = f"1.{column}"
+                self.gaps[column] = i
+                parts.append("│" if i in self.cuts else "·")
+                if i in self.cuts:
+                    active.extend([self.indices[i], f"1.{column+1}"])
+                column += 1
+            parts.append(ch)
+            column += astral if ord(ch) > 65535 else 1
+        self.edit.configure(state="normal")
+        self.edit.delete("1.0", "end")
+        self.edit.insert("1.0", "".join(parts))
+        for start in range(0, len(active), 512):
+            self.edit.tag_add("on", *active[start:start+512])
         self.edit.configure(state="disabled")
         self.update_preview()
 
@@ -92,7 +91,7 @@ class ManualPanel(ttk.Frame):
 
     def insert_gap(self, i):
         on = i in self.cuts
-        self.edit.insert(self.indices[i], "│" if on else "·", (f"gap{i}", "on" if on else "off"))
+        self.edit.insert(self.indices[i], "│" if on else "·", ("on",) if on else ())
 
     def highlight(self):
         self.edit.tag_remove("focus", "1.0", "end")
@@ -117,10 +116,9 @@ class ManualPanel(ttk.Frame):
 
     def click(self, event):
         self.edit.focus_set()
-        for tag in self.edit.tag_names(f"@{event.x},{event.y}"):
-            if tag.startswith("gap") and tag[3:].isdigit():
-                self.toggle(int(tag[3:]))
-                break
+        line, column = self.edit.index(f"@{event.x},{event.y}").split(".")
+        if line == "1":
+            self.toggle(self.gaps.get(int(column)))
         return "break"
 
     def move(self, step):

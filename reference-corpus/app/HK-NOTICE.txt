@@ -1,0 +1,6 @@
+UD Chinese-HK r2.19, annotated by Herman H. M. Leung and Tak-sum Wong, City University of Hong Kong.
+https://github.com/UniversalDependencies/UD_Chinese-HK/tree/r2.19
+Source: zh_hk-ud-test.conllu (Git blob 7eec8e5620e9233a7df331668a4a9823d23fffc0).
+The offline index hk.json.gz extracts the sentence IDs, original text and integer-ID word forms; search uses a character-folding table generated with ICU. The original annotation is preserved in the display.
+The treebank and this extracted index are licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/

@@ -1,0 +1,90 @@
+Open corpus…	打开语料…	開啟語料…	Otwórz korpus…	Abrir corpus…
+Open corpus	打开语料	開啟語料	Otwórz korpus	Abrir corpus
+Open Chinese corpus	打开中文语料	開啟中文語料	Otwórz chiński korpus	Abrir corpus chinês
+Select a .tok, .conllu, .doc, .docx or .txt file.	请选择 .tok、.conllu、.doc、.docx 或 .txt 文件。	請選擇 .tok、.conllu、.doc、.docx 或 .txt 檔案。	Wybierz plik .tok, .conllu, .doc, .docx lub .txt.	Selecione um ficheiro .tok, .conllu, .doc, .docx ou .txt.
+Export .tok…	导出 .tok…	匯出 .tok…	Eksportuj .tok…	Exportar .tok…
+Reference	分词参考	分詞參考	Zasady i przykłady	Guia e exemplos
+Language	界面语言	介面語言	Język	Idioma
+Go to sentence	跳转到句子	跳至句子	Przejdź do zdania	Ir para a frase
+Sentence	句子	句子	Zdanie	Frase
+Original	原始分词	原始分詞	Oryginał	Original
+Original (COMBO-SEG)	原始分词（COMBO-SEG）	原始分詞（COMBO-SEG）	Oryginał (COMBO-SEG)	Original (COMBO-SEG)
+Voting result	投票结果	投票結果	Wynik głosowania	Resultado da votação
+Keep original	保留原始分词	保留原始分詞	Zachowaj oryginał	Manter original
+Keep vote	采用投票结果	採用投票結果	Przyjmij wynik	Aceitar votação
+Enter my own	手动修改	手動修改	Edytuj ręcznie	Editar à mão
+Reviewed segmentation	复核后的分词	覆核後的分詞	Podział po weryfikacji	Segmentação revista
+Your segmentation	我的分词	我的分詞	Własny podział	A minha segmentação
+Review note (optional)	复核备注（选填）	覆核備註（選填）	Uwagi (opcjonalne)	Nota (opcional)
+Previous	上一句	上一句	Poprzednie	Anterior
+Next	下一句	下一句	Następne	Seguinte
+Next pending	下一待审句	下一待審句	Następne oczekujące	Próxima pendente
+Skip sentence	跳过本句	略過本句	Pomiń zdanie	Saltar frase
+Save decision & continue	保存并继续	儲存並繼續	Zapisz i kontynuuj	Guardar e continuar
+You can export at any point in the review.	复核时可随时导出。	覆核時可隨時匯出。	Eksport jest dostępny na każdym etapie.	Pode exportar em qualquer momento.
+Unsaved sentence	本句尚未保存	本句尚未儲存	Niezapisane zdanie	Frase por guardar
+Save this sentence decision before leaving it?	离开前保存本句的决定吗？	離開前儲存本句的決定嗎？	Zapisać decyzję przed opuszczeniem zdania?	Guardar a decisão antes de sair da frase?
+Awaiting your decision.	等待复核。	等待覆核。	Oczekuje na decyzję.	A aguardar revisão.
+Skipped. Export uses Original.	已跳过，导出时采用原始分词。	已略過，匯出時採用原始分詞。	Pominięto. Eksport użyje oryginału.	Frase saltada. A exportação usa o original.
+Saved decision: {mode}	已保存：{mode}	已儲存：{mode}	Zapisano: {mode}	Decisão guardada: {mode}
+The two segmentations agree.	两种分词一致。	兩種分詞一致。	Oba podziały są zgodne.	As duas segmentações coincidem.
+Yellow marks words with different boundaries.	黄色标出词界不同的词。	黃色標出詞界不同的詞。	Żółty oznacza wyrazy o różnych granicach.	O amarelo assinala palavras com limites diferentes.
+Sentence {i}/{n}     {r} reviewed · {s} skipped · {p} pending	第 {i}/{n} 句　已审 {r} · 跳过 {s} · 待审 {p}	第 {i}/{n} 句　已審 {r} · 略過 {s} · 待審 {p}	Zdanie {i}/{n} · sprawdzone {r} · pominięte {s} · oczekujące {p}	Frase {i}/{n} · revistas {r} · saltadas {s} · pendentes {p}
+Discard this unsaved segmentation and skip this sentence?	放弃未保存的分词并跳过本句？	放棄未儲存的分詞並略過本句？	Odrzucić niezapisany podział i pominąć zdanie?	Descartar a segmentação e saltar esta frase?
+No pending sentences. You can export or revisit any sentence.	所有句子均已处理，可以导出或回看。	所有句子均已處理，可以匯出或回看。	Nie ma oczekujących zdań. Można wyeksportować lub wrócić do zdania.	Todas as frases foram tratadas. Pode exportar ou voltar a uma frase.
+Export pending sentences	导出待审句	匯出待審句	Eksport zdań oczekujących	Exportar frases pendentes
+Choose the segmentation for {n} pending sentence(s).	请为 {n} 个待审句选择导出分词。	請為 {n} 個待審句選擇匯出分詞。	Wybierz podział dla oczekujących zdań ({n}).	Escolha a segmentação das frases pendentes ({n}).
+Saved reviews use your decisions. Skipped sentences use Original. Pending sentences stay pending after export.	已审句采用已存决定，跳过句采用原始分词。导出后待审状态保留。	已審句採用已存決定，略過句採用原始分詞。匯出後待審狀態保留。	Sprawdzone zdania zachowają decyzje, pominięte użyją oryginału. Eksport nie zmienia stanu oczekujących zdań.	As frases revistas usam a decisão guardada e as saltadas usam o original. As pendentes mantêm esse estado.
+Cancel	取消	取消	Anuluj	Cancelar
+Close	关闭	關閉	Zamknij	Fechar
+Use vote	用投票结果	用投票結果	Użyj wyniku	Usar votação
+Use original	用原始分词	用原始分詞	Użyj oryginału	Usar original
+Export reviewed tokens	导出复核后的分词	匯出覆核後的分詞	Eksportuj sprawdzony podział	Exportar segmentação revista
+Export failed	导出失败	匯出失敗	Błąd eksportu	Falha na exportação
+Review this word boundary	请检查此词界	請檢查此詞界	Sprawdź tę granicę	Reveja este limite
+Could not save decision	决定保存失败	決定儲存失敗	Nie udało się zapisać decyzji	Falha ao guardar a decisão
+Could not skip sentence	跳过失败	略過失敗	Nie udało się pominąć zdania	Falha ao saltar a frase
+Could not open corpus	未能打开语料	未能開啟語料	Nie udało się otworzyć korpusu	Falha ao abrir o corpus
+Reading corpus…	正在读取语料…	正在讀取語料…	Wczytywanie korpusu…	A ler o corpus…
+Stopping after the current operation…	将在当前操作结束后停止…	將在目前操作結束後停止…	Zatrzymywanie po bieżącej operacji…	A parar após a operação atual…
+How are words marked in this file?	文件里的词如何分隔？	檔案裡的詞如何分隔？	Jak oznaczono granice wyrazów?	Como estão delimitadas as palavras?
+Raw text — use COMBO-SEG as Original	未分词：用 COMBO-SEG 生成原始分词	未分詞：用 COMBO-SEG 產生原始分詞	Tekst ciągły — użyj COMBO-SEG jako oryginału	Texto contínuo — usar COMBO-SEG como original
+Words separated by spaces or tabs — keep supplied tokens	空格或制表符分词：保留原始词界	空格或定位字元分詞：保留原始詞界	Słowa oddzielone spacjami lub tabulatorami — zachowaj granice	Palavras separadas por espaços ou tabulações — manter limites
+One token per line — a blank line ends a sentence	每行一词，空行分句	每行一詞，空行分句	Jeden wyraz na wiersz, pusty wiersz kończy zdanie	Uma palavra por linha, linha vazia entre frases
+Could not read text	文本读取失败	文字讀取失敗	Błąd odczytu tekstu	Falha ao ler o texto
+Choose voters	选择分词器	選擇分詞器	Wybierz segmentery	Escolher segmentadores
+Choose voters for this corpus	选择参与投票的分词器	選擇參與投票的分詞器	Wybierz segmentery dla korpusu	Escolha os segmentadores para este corpus
+Included: COMBO-SEG, Jieba, HanLP, THULAC	固定参与：COMBO-SEG、Jieba、HanLP、THULAC	固定參與：COMBO-SEG、Jieba、HanLP、THULAC	Stałe: COMBO-SEG, Jieba, HanLP, THULAC	Incluídos: COMBO-SEG, Jieba, HanLP, THULAC
+PKUSEG (mixed-domain model)	PKUSEG（混合领域模型）	PKUSEG（混合領域模型）	PKUSEG (model wielodziedzinowy)	PKUSEG (modelo de domínio misto)
+Add Stanford CoreNLP…	添加 Stanford CoreNLP…	新增 Stanford CoreNLP…	Dodaj Stanford CoreNLP…	Adicionar Stanford CoreNLP…
+Remove CoreNLP	移除 CoreNLP	移除 CoreNLP	Usuń CoreNLP	Remover CoreNLP
+CoreNLP folder with Chinese model JAR	选择含中文模型 JAR 的 CoreNLP 文件夹	選擇含中文模型 JAR 的 CoreNLP 資料夾	Folder CoreNLP z chińskim modelem JAR	Pasta do CoreNLP com o modelo chinês em JAR
+CoreNLP requires Java and a local CoreNLP folder with the matching Chinese models JAR.	CoreNLP 需要 Java 和含匹配中文模型 JAR 的本地文件夹。	CoreNLP 需要 Java 和含對應中文模型 JAR 的本機資料夾。	CoreNLP wymaga Javy i lokalnego folderu z odpowiednim modelem chińskim JAR.	O CoreNLP requer Java e uma pasta local com o JAR do modelo chinês correspondente.
+Run voting ({n} voters, majority {m})	开始投票（{n} 个分词器，过半需 {m} 票）	開始投票（{n} 個分詞器，過半需 {m} 票）	Rozpocznij ({n} głosujących, większość {m})	Iniciar votação ({n} votos, maioria {m})
+Check voter setup	请检查分词器配置	請檢查分詞器設定	Sprawdź konfigurację segmentera	Verifique a configuração do segmentador
+Preparing voting for {n} review units…	正在为 {n} 个单元准备投票…	正在為 {n} 個單元準備投票…	Przygotowanie głosowania dla {n} jednostek…	A preparar a votação de {n} unidades…
+Save voting results	保存投票结果	儲存投票結果	Zapisz wyniki głosowania	Guardar resultados da votação
+Save an XLSX with one worksheet per voter before starting review?	开始复核前，是否保存一份 Excel？每个分词器一张工作表，每句一行。	開始覆核前，是否儲存一份 Excel？每個分詞器一張工作表，每句一行。	Zapisać XLSX przed weryfikacją? Każdy segmenter ma własny arkusz, a każde zdanie jeden wiersz.	Guardar um XLSX antes da revisão? Cada segmentador tem uma folha e cada frase ocupa uma linha.
+Choose a folder for the voting workbook	选择投票工作簿的保存文件夹	選擇投票活頁簿的儲存資料夾	Wybierz folder na skoroszyt	Escolha a pasta para o livro de votação
+Saving workbook…	正在保存工作簿…	正在儲存活頁簿…	Zapisywanie skoroszytu…	A guardar o livro…
+Manual segmentation	手动分词	手動分詞	Podział ręczny	Segmentação manual
+Click · to split or │ to merge. Use arrow keys and Space.	点 · 拆分，点 │ 合并。左右键移动，空格切换。	點 · 拆分，點 │ 合併。左右鍵移動，空格切換。	Kliknij ·, aby podzielić, lub │, aby scalić. Użyj strzałek i spacji.	Clique em · para separar ou em │ para unir. Use as setas e a barra de espaço.
+Undo	撤销	復原	Cofnij	Desfazer
+Segmentation guide	分词手册	分詞手冊	Zasady segmentacji	Guia de segmentação
+Offline HK search	离线查 HK 例句	離線查 HK 例句	Przeszukaj HK offline	Pesquisar no HK offline
+Search	搜索	搜尋	Szukaj	Pesquisar
+Search across word boundaries in simplified or traditional Chinese.	可用简体或繁体搜索，支持跨词界匹配。	可用簡體或繁體搜尋，支援跨詞界比對。	Wpisz tekst uproszczony lub tradycyjny, również obejmujący kilka słów.	Pesquise em chinês simplificado ou tradicional, mesmo entre palavras.
+No matching sentence in UD Chinese-HK.	UD Chinese-HK 中没有匹配句。	UD Chinese-HK 中沒有相符的句子。	Brak pasujących zdań w UD Chinese-HK.	Nenhuma frase correspondente no UD Chinese-HK.
+{n} matching sentences	匹配 {n} 句	符合 {n} 句	Pasujące zdania: {n}	Frases encontradas: {n}
+Sentence ID	句子编号	句子編號	Identyfikator zdania	ID da frase
+Exported {path}	已导出到 {path}	已匯出至 {path}	Wyeksportowano do {path}	Exportado para {path}
+Enter a sentence number from 1 to {n}.	请输入 1 至 {n} 的句号。	請輸入 1 至 {n} 的句號。	Podaj numer zdania od 1 do {n}.	Introduza um número de frase entre 1 e {n}.
+Voters: {v}. Majority: {m}/{n}.	分词器：{v}。过半需 {m}/{n}。	分詞器：{v}。過半需 {m}/{n}。	Segmentery: {v}. Większość: {m}/{n}.	Segmentadores: {v}. Maioria: {m}/{n}.
+File	文件	檔案	Plik	Ficheiro
+Quit Chinese Review	退出 Chinese Review	結束 Chinese Review	Zakończ Chinese Review	Sair do Chinese Review
+Could not open Chinese Review	无法打开 Chinese Review	無法開啟 Chinese Review	Nie udało się otworzyć Chinese Review	Falha ao abrir o Chinese Review
+Voting failed	投票失败	投票失敗	Głosowanie nie powiodło się	Falha na votação
+Supported corpus files	支持的语料文件	支援的語料檔案	Obsługiwane pliki korpusu	Ficheiros de corpus suportados
+Token files	分词文件	分詞檔案	Pliki tokenów	Ficheiros de tokens
+Word documents	Word 文档	Word 文件	Dokumenty Word	Documentos Word
+Text files	文本文件	文字檔	Pliki tekstowe	Ficheiros de texto

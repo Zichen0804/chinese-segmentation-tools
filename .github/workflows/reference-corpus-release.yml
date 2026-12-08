@@ -65,7 +65,7 @@ jobs:
           </project>
           POM
           mvn -B -q -f core-test.xml dependency:copy-dependencies -DoutputDirectory=core-models
-      - name: Test packaged review, export and both added voters
+      - name: Test packaged editor, offline HK, XLSX and native voter inference
         env:
           PYTHONUTF8: "1"
         shell: bash
@@ -116,5 +116,8 @@ jobs:
             exit 0
           fi
           gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Chinese Review $version — lighter Apple Silicon startup" \
-            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. The Mac app opens a lightweight native window and starts Python/Tk only after corpus selection. The ad-hoc bundle signature is verified after ZIP extraction. It is not Apple-notarized. Both platforms support skipping sentences and exporting partial reviews. First use may download model packages and weights."
+            --title "Chinese Review $version" \
+            --notes "Windows x64 and Apple Silicon. Offline CTB/HK guide and searchable UD Chinese-HK r2.19 examples, five interface languages, batched manual editing and optional sentence-by-sentence XLSX voting reports. Baidu LAC uses a separate CPU inference path on Mac and can be deselected at voter setup. Tokenizers may download models on first use. The Mac app is ad-hoc signed, without Apple notarization."
+          mkdir verify
+          gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir verify
+          for pkg in dist/*.zip; do cmp "$pkg" "verify/$(basename "$pkg")"; done

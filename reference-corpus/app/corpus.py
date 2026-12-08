@@ -117,9 +117,8 @@ def predictions(sentences, log, options=Options()):
     key = voting.fingerprint(sentences)
     ids = {s.sid for s in sentences}
     result = {}
-    engines = voting.ENGINES + (("pkuseg",) if options.pkuseg else ())
+    engines = tuple(e for e in voting.ENGINES if e != "lac" or options.lac) + (("pkuseg",) if options.pkuseg else ())
     total = len(engines) + int(bool(options.corenlp))
-    ready = False
     env = {**os.environ, "PYTHONIOENCODING":"utf-8", "PYTHONUTF8":"1", "PYTHONNOUSERSITE":"1"}
     for var in ("PYTHONHOME", "PYTHONPATH"):
         env.pop(var, None)
@@ -135,10 +134,12 @@ def predictions(sentences, log, options=Options()):
                 if engine == "pkuseg":
                     python = prepare_pkuseg(project, log, env)
                 else:
-                    if not ready:
-                        prepare(project, log)
-                        ready = True
-                    python = interpreter(project, ".lac" if engine == "lac" else ".nlp")
+                    runtime = ".lac" if engine == "lac" else ".nlp"
+                    try:
+                        prepare(project, log, runtime)
+                    except RuntimeError as exc:
+                        raise RuntimeError(f"{LABELS[engine]}: {exc}") from exc
+                    python = interpreter(project, runtime)
                 log(f"{i}/{total}  {engine.upper()} — tokenizing {len(sentences)} sentences")
                 run_command([python, "-u", APP/"predict_worker.py", batch, engine, cache],
                             project, log, env)
@@ -168,5 +169,6 @@ def reviewed_sentences(corpus, log, options=Options()):
         vote, _, status = voting.compare(voting.Sentence(src.sid, src.text, original), raw, locked)
         status = summary if status == 'aligned' else status + '. ' + summary
         items.append(review.Sentence(src.sid, src.text, status,
-                                     {baseline: tuple(original), "Vote": tuple(vote)}, baseline))
+                                     {baseline: tuple(original), "Vote": tuple(vote),
+                                      **{LABELS[k]: tuple(v) for k,v in raw.items()}}, baseline))
     return items

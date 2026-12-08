@@ -33,6 +33,17 @@ with tempfile.TemporaryDirectory() as temp:
     win.opt[2].invoke()
     root.update()
     assert win.panel.winfo_ismapped() and win.panel.words() == words
+    import time
+    long_text = "我𠮷在北京" * 400
+    started = time.monotonic()
+    win.panel.load((long_text,), long_text)
+    root.update_idletasks()
+    elapsed = time.monotonic() - started
+    assert win.panel.edit.get(win.panel.indices[2], win.panel.indices[2]+" +1c") == "·"
+    win.panel.toggle(2)
+    assert win.panel.words() == (long_text[:2], long_text[2:])
+    print(f"Manual editor: {len(long_text)} characters in {elapsed:.3f}s")
+    win.panel.load(words, unit.text)
     win.panel.toggle(1)
     assert win.panel.words() == ("北", "京", "欢迎", "你")
     win.panel.undo()
@@ -99,6 +110,25 @@ for n in range(5, 8):
             result, = reviewed_sentences(Input([source]), print)
         assert list(result.vote) == (alternative if 2 * support > n else source.words)
         assert f"Majority: {n // 2 + 1}/{n}" in result.status
+from reference_ui import treebank, search
+from vote_export import write_xlsx
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+from i18n import STRINGS, LANGUAGES
+assert len(treebank()[1]) == 1004 and len(search("主席")) == 74
+assert search("选举") == search("選舉") and search("选举")
+assert search("在找")[0][2][:3] == ["你","在","找"]
+assert not search("相对于")
+assert all(len(row) == len(LANGUAGES) for row in STRINGS.values())
+with tempfile.TemporaryDirectory() as directory:
+    path = write_xlsx(directory, "test", [result])
+    with ZipFile(path) as book:
+        wb = ET.fromstring(book.read("xl/workbook.xml"))
+        names = [e.get("name") for e in wb.findall(".//{*}sheet")]
+        assert names == ["COMBO-SEG","Jieba","HanLP","THULAC","Baidu LAC","PKUSEG","Stanford CoreNLP","Original","Vote"]
+        for i,name in enumerate(names,1):
+            values = [e.text for e in ET.fromstring(book.read(f"xl/worksheets/sheet{i}.xml")).findall(".//{*}t")]
+            assert values[-3:] == [result.sid, result.text, " ｜ ".join(result.systems[name])]
 tokens = [{"characterOffsetBegin": i, "characterOffsetEnd": j} for i, j in [(0, 1), (2, 4), (4, 5)]]
 assert corenlp_words({"sentences": [{"tokens": tokens}]}, "我 𠮷。") == ["我", "𠮷", "。"]
 print("Voter thresholds and UTF-16 offsets passed.")
@@ -109,6 +139,23 @@ if len(sys.argv) > 2:
     from setup_runtime import data_dir, prepare_pkuseg, run_command
     from extra_voters import Options, run_corenlp
     from review import validate
+
+    from setup_runtime import prepare, interpreter
+    # Use the same bundled runtime, setup entry point and child process as a real import.
+    if sys.platform == "darwin":
+        project = data_dir()
+        prepare(project, print, ".lac")
+        with tempfile.TemporaryDirectory() as scratch:
+            cache = Path(scratch)
+            units = [source, voting.Sentence("s2", "相对于其他方法，这种方法提高了准确率。", [])]
+            batch = cache / "lac-test.json"
+            voting.put_json(batch, [[s.sid,s.text,s.words] for s in units])
+            run_command([interpreter(project, ".lac"), "-u", Path(sys.argv[1]).resolve() / "predict_worker.py", batch, "lac", cache], project, print)
+            key = voting.fingerprint(units)
+            entry = voting.read_cache(voting.cache_file(cache, "lac", key), "lac", key, {s.sid for s in units})
+            for sentence in units:
+                validate(sentence.text, entry["tokens"][sentence.sid])
+                assert len(entry["tokens"][sentence.sid]) > 1
 
     core = Path(sys.argv[2]).resolve()
     Options(corenlp=core).check()

@@ -15,6 +15,7 @@ LABELS = {"combo": "COMBO-SEG", "jieba": "Jieba", "hanlp": "HanLP", "thulac": "T
 class Options:
     pkuseg: bool = True
     corenlp: Path = None
+    lac: bool = True
 
     def check(self):
         if self.corenlp:

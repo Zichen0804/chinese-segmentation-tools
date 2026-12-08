@@ -1,9 +1,9 @@
-Chinese Review 1.2.2 — Chinese word segmentation for reference corpus development
+Chinese Review 1.3.0 — Chinese word segmentation for reference corpus development
 
 Extract the entire ZIP. On Windows x64, open Chinese Review.exe. On Apple
 silicon, move Chinese Review.app into Applications and open it. Select Open corpus.
 On Mac, Open corpus uses the native file chooser. The review runtime starts
-when you select a file. Cancel returns to the opening window.
+when you select a file or open Reference. Cancel returns to the opening window.
 The macOS build targets macOS 12 or later on Apple Silicon. Download the ZIP
 from the project's GitHub release and extract it on the Mac. The bundle has
 an ad-hoc integrity signature and is not notarized by Apple. If macOS shows
@@ -83,3 +83,7 @@ review unit.
 
 Application source is in app/ on Windows and Contents/Resources/app/ on macOS. COMBO-SEG 0.1.6 (GPL-3.0-or-later) is bundled
 as a wheel. See LICENSE.txt, the wheel metadata, and the runtime notices.
+
+Version 1.3.0
+Use Reference to open the CTB rule summaries and three UD Chinese-HK exceptions or to search 1,004 annotated sentences offline. Enter simplified or traditional text, including text crossing a token boundary. Each result shows the sentence ID, original text and original word forms. The guide is in Chinese with bilingual topic headings. The language selector changes the interface and remembers the selection.
+After voting, choose whether to save an XLSX. Select a folder to save one worksheet per participating tokenizer plus Original and Vote. Each sentence occupies one row. Skipping the workbook continues to review. Baidu LAC is enabled initially; after a voter failure choose voters again to change the panel explicitly. The threshold reflects the participating voters.

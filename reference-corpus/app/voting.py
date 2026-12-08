@@ -161,8 +161,12 @@ def load(name):
             from paddle import base
             sys.modules.setdefault('paddle.fluid', base)
             sys.modules.setdefault('paddle.fluid.core', base.core)
-        from LAC import LAC
-        tokenize = LAC(mode='seg', use_cuda=False).run
+        if sys.platform == 'darwin':
+            from mac_lac import load as load_lac
+            tokenize = load_lac()
+        else:
+            from LAC import LAC
+            tokenize = LAC(mode='seg', use_cuda=False).run
     else:
         raise ValueError(f'Unknown voter {name!r}')
     package = {'combo':'combo-seg','lac':'LAC','pkuseg':'spacy-pkuseg'}.get(name,name)
