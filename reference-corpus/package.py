@@ -24,7 +24,8 @@ def seal_mac_archive(archive):
         launcher = app / "Contents" / "MacOS" / "ChineseReview"
         launcher.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["/usr/bin/xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0",
-                        "-Wall", "-Wextra", "-Werror", "-Os", HERE / "mac_launcher.c", "-o", launcher], check=True)
+                        "-Wall", "-Werror", "-Wno-deprecated-declarations", "-fobjc-arc", "-Os",
+                        "-framework", "Cocoa", "-framework", "UniformTypeIdentifiers", HERE / "mac_launcher.m", "-o", launcher], check=True)
         runtime = app / "Contents" / "Resources" / "runtime"
         # This runtime contains arm64 Mach-O executables, dylibs and extension modules.
         # Symlinks must stay symlinks. The outer signature seals the launcher and resources.

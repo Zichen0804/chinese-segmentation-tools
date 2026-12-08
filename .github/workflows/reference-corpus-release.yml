@@ -42,6 +42,16 @@ jobs:
           gh release download "$TAG" --pattern "$BASE" --dir base --repo "$GITHUB_REPOSITORY"
           python -c "import hashlib, pathlib, os; assert hashlib.sha256((pathlib.Path('base')/os.environ['BASE']).read_bytes()).hexdigest() == os.environ['DIGEST']"
           python reference-corpus/package.py "$PLATFORM" "base/$BASE" dist
+      - name: Compare Apple Silicon startup with the published 1.2.1 app
+        if: matrix.platform == 'mac'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.2.1 --pattern "Chinese_Review_1.2.1_macOS_arm64.zip" --dir prior --repo "$GITHUB_REPOSITORY"
+          echo "19aaa37fe4d49c029747405a4f9341fe5db79d83279d0ce93fe87beae60efd83  prior/Chinese_Review_1.2.1_macOS_arm64.zip" | shasum -a 256 -c -
+          ditto -x -k prior/*.zip prior/extracted
+          swiftc reference-corpus/mac_launch_check.swift -o "$RUNNER_TEMP/mac_launch_check"
+          "$RUNNER_TEMP/mac_launch_check" "$PWD/prior/extracted/Chinese Review.app" --baseline
       - name: Obtain Stanford CoreNLP and its Chinese model for native verification
         shell: bash
         run: |
@@ -65,7 +75,8 @@ jobs:
             /usr/bin/ditto -x -k dist/*.zip smoke
             bundle="$PWD/smoke/Chinese Review.app"
             /usr/bin/codesign --verify --deep --strict --verbose=2 "$bundle"
-            /usr/bin/swift reference-corpus/mac_launch_check.swift "$bundle"
+            "$RUNNER_TEMP/mac_launch_check" "$bundle"
+            shasum -a 256 "$bundle/Contents/MacOS/ChineseReview"
             /usr/bin/codesign --verify --deep --strict --verbose=4 "$bundle"
             export PYTHONDONTWRITEBYTECODE=1
             app="$bundle/Contents/Resources"
@@ -105,5 +116,5 @@ jobs:
             exit 0
           fi
           gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Chinese Review $version — macOS app bundle fix" \
-            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. The Mac app now carries an ad-hoc bundle signature, verified after ZIP extraction, and is launch-tested on Apple Silicon. It is not Apple-notarized. Both platforms support skipping sentences and exporting partial reviews. First use may download model packages and weights."
+            --title "Chinese Review $version — lighter Apple Silicon startup" \
+            --notes "Windows x64 and Apple Silicon macOS builds of the voting and manual word-segmentation tool. Both platforms use the same five base voters, with PKUSEG enabled by default and optional local Stanford CoreNLP Chinese segmentation. The Mac app opens a lightweight native window and starts Python/Tk only after corpus selection. The ad-hoc bundle signature is verified after ZIP extraction. It is not Apple-notarized. Both platforms support skipping sentences and exporting partial reviews. First use may download model packages and weights."

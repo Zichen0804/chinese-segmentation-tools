@@ -29,6 +29,7 @@ with tempfile.TemporaryDirectory() as temp:
     win = Window(root, folder)
     root.update()
     win.load(path, [item], parsed.layout)
+    assert win.panel is None
     win.opt[2].invoke()
     root.update()
     assert win.panel.winfo_ismapped() and win.panel.words() == words

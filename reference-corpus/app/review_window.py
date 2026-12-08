@@ -8,7 +8,6 @@ from tkinter.scrolledtext import ScrolledText
 
 from review import Review, offsets
 from import_dialog import ImportDialog
-from manual_panel import ManualPanel
 from tok_export import BoundaryError, export_tok
 
 class Window:
@@ -68,7 +67,7 @@ class Window:
         self.savebtn=ttk.Button(footer,text="Save decision & continue",command=self.save_next);self.savebtn.pack(side="right")
         self.status=tk.StringVar(value="You can export at any point in the review.")
         ttk.Label(outer,textvariable=self.status,wraplength=700).grid(row=11,column=0,columnspan=2,sticky="w",pady=(3,0))
-        self.panel = ManualPanel(self.main, lambda words: self.fill(self.editor, words))
+        self.panel = None
         self.initial=None; self.manual=None; self.display_mode=""
         self.controls(False)
 
@@ -167,6 +166,9 @@ class Window:
         self.panel_visible = visible
         window = self.root
         if visible:
+            if self.panel is None:
+                from manual_panel import ManualPanel
+                self.panel = ManualPanel(self.main, lambda words: self.fill(self.editor, words))
             self.closed_width = window.winfo_width()
             self.main.columnconfigure(1, weight=2, uniform="workspace")
             self.panel.grid(row=0, column=1, sticky="nsew")
@@ -317,4 +319,8 @@ if __name__=="__main__":
     base=Path(sys.base_prefix)/("tcl" if os.name=="nt" else "lib")
     for var,folder in (("TCL_LIBRARY","tcl8.6"),("TK_LIBRARY","tk8.6")):
         if (base/folder).is_dir():os.environ[var]=str(base/folder)
-    root=tk.Tk();Window(root);root.mainloop()
+    root = tk.Tk()
+    window = Window(root)
+    if len(sys.argv) == 3 and sys.argv[1] == "--open-corpus":
+        root.after_idle(lambda: ImportDialog(root, Path(sys.argv[2]), window.load))
+    root.mainloop()

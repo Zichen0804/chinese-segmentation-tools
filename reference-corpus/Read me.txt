@@ -1,7 +1,9 @@
-Chinese Review 1.2.1 — Chinese word segmentation for reference corpus development
+Chinese Review 1.2.2 — Chinese word segmentation for reference corpus development
 
 Extract the entire ZIP. On Windows x64, open Chinese Review.exe. On Apple
 silicon, move Chinese Review.app into Applications and open it. Select Open corpus.
+On Mac, Open corpus uses the native file chooser. The review runtime starts
+when you select a file. Cancel returns to the opening window.
 The macOS build targets macOS 12 or later on Apple Silicon. Download the ZIP
 from the project's GitHub release and extract it on the Mac. The bundle has
 an ad-hoc integrity signature and is not notarized by Apple. If macOS shows
