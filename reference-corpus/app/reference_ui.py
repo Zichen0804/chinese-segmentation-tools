@@ -37,8 +37,15 @@ class Guide(ttk.Frame):
         self.topic.current(0)
         self.rules = ScrolledText(self, width=1, height=4, wrap="char", padx=6, pady=5)
         self.rules.pack(fill="both", expand=True, pady=(6, 0))
+        ttk.Button(self, text=tr("Read the original CTB section (online)"),
+                   command=self.open_source).pack(anchor="w", pady=4)
         self.topic.bind("<<ComboboxSelected>>", self.show)
         self.show()
+
+    def open_source(self):
+        import webbrowser
+        page = self.items[self.topic.current()]["pdf_page"]
+        webbrowser.open(f"https://catalog.ldc.upenn.edu/docs/LDC2010T07/ctb-segguide.pdf#page={page}")
 
     def show(self, event=None):
         self.rules.configure(state="normal")

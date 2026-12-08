@@ -80,7 +80,8 @@ jobs:
             /usr/bin/codesign --verify --deep --strict --verbose=4 "$bundle"
             export PYTHONDONTWRITEBYTECODE=1
             app="$bundle/Contents/Resources"
-            "$app/runtime/bin/python3.10" reference-corpus/smoke.py "$app/app" core-models
+            curl --fail --location --retry 3 'https://raw.githubusercontent.com/disrpt/sharedtask2025/7ae92ffa50e870d4d49d59eb1d4eaae7d32ce87e/data/zho.dep.scidtb/zho.dep.scidtb_dev.conllu' -o smoke/zho.dep.scidtb_dev.conllu
+            "$app/runtime/bin/python3.10" reference-corpus/smoke.py "$app/app" core-models smoke/zho.dep.scidtb_dev.conllu
           else
             python -m zipfile -e "$(ls dist/*.zip)" smoke
             app="smoke/Chinese Review"

@@ -182,9 +182,16 @@ class Window:
         decision_status = "Awaiting your decision."
         if d:
             decision_status = "Skipped. Export uses Original." if d.mode == "Skipped" else tr("Saved decision: {mode}", mode=tr({"Vote":"Keep vote","Manual":"Manual segmentation","Original":"Original"}[d.mode]))
-        self.status.set(tr(decision_status)+
-            "  "+tr("The two segmentations agree." if same_boundaries else "Yellow marks words with different boundaries.")+
-            (("  "+s.status) if s.status and s.status!="aligned" else ""))
+        names = [name for name in s.systems if name not in (s.baseline, "Vote")]
+        details = s.status
+        if names:
+            count = len(names)
+            summary = tr("Voters: {v}. Majority: {m}/{n}.", v=", ".join(names), m=count//2+1, n=count)
+            diagnostic = s.status.split(f"{count} voters (", 1)[0].strip()
+            details = " ".join(part for part in (diagnostic, summary) if part)
+        self.status.set(tr(decision_status) + "  " +
+            tr("The two segmentations agree." if same_boundaries else "Yellow marks words with different boundaries.") +
+            (("  " + details) if details and details != "aligned" else ""))
 
     def refresh(self):
         total=len(self.session.sentences);saved=len(self.session.decisions)

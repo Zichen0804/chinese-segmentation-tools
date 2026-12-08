@@ -116,7 +116,10 @@ def prepare(folder, log, engine=".nlp"):
             run_command([*pip,"--prefer-binary","--find-links",APP/"wheels","-r",APP/"models.txt"],folder,log,env)
             smoke = "import combo_seg, jieba, hanlp, thulac, xlsxwriter"
         else:
-            run_command([*pip,"numpy==1.26.4","protobuf==3.20.2","paddlepaddle==2.6.2"],folder,log,env)
+            requirements = ["numpy==1.26.4"]
+            if sys.platform != "darwin":
+                requirements += ["protobuf==3.20.2", "paddlepaddle==2.6.2"]
+            run_command([*pip, *requirements],folder,log,env)
             run_command([*pip,"--no-deps","--no-build-isolation","--find-links",APP/"wheels","LAC==2.1.2"],folder,log,env)
             smoke = ("import sys; sys.path.insert(0, sys.argv[1]); import voting; "
                      "segment, _ = voting.load('lac'); assert ''.join(segment('北京。')) == '北京。'")

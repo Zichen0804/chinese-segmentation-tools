@@ -155,16 +155,15 @@ def load(name):
         from pku_model import load_mixed
         tokenize = load_mixed()
     elif name == 'lac':
-        import paddle
-        if paddle.__version__ == '2.6.2':
-            # LAC 2.1.2 uses the inference classes under their pre-2.6 import path.
-            from paddle import base
-            sys.modules.setdefault('paddle.fluid', base)
-            sys.modules.setdefault('paddle.fluid.core', base.core)
         if sys.platform == 'darwin':
             from mac_lac import load as load_lac
             tokenize = load_lac()
         else:
+            import paddle
+            if paddle.__version__ == '2.6.2':
+                from paddle import base
+                sys.modules.setdefault('paddle.fluid', base)
+                sys.modules.setdefault('paddle.fluid.core', base.core)
             from LAC import LAC
             tokenize = LAC(mode='seg', use_cuda=False).run
     else:

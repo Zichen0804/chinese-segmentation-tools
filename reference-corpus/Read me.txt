@@ -40,11 +40,11 @@ portable spacy-pkuseg binding. Each tokenizer contributes one vote.
   Each review unit is segmented locally.
   CoreNLP downloads: https://stanfordnlp.github.io/CoreNLP/download.html
 
-Within each disagreement span the same proposed token sequence needs 3/5,
+Within each disagreement span the same proposed token sequence needs 3/4, 3/5,
 4/6 or 4/7 votes to change Original. A tie keeps Original. A tokenizer
 character mismatch retains the original sentence and flags the offending tool.
 Existing discourse-unit starts are protected. A selected engine failing to
-run stops the comparison. Reopen to retry or change the selection. The five
+run stops the comparison. Choose voters to retry or change the selection. The five
 original voters and PKUSEG reuse successful per-corpus predictions. Saved review
 decisions resume when the input, Original and voted segmentations match.
 
@@ -60,7 +60,7 @@ Review and export
 Compare Original and Voting result. Yellow marks differing word spans.
 Choose Keep original, Keep vote, or Enter my own. The manual editor on the
 right starts with the vote. Click a dot to split or a green bar to merge.
-Arrow keys select a gap; Space toggles it. Undo and the 36-topic Chinese
+Arrow keys select a gap; Space toggles it. Undo and the CTB/HK Chinese
 segmentation guide are available in the panel. Save decision & continue
 records the sentence and any note locally.
 

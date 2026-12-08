@@ -147,7 +147,12 @@ if len(sys.argv) > 2:
         prepare(project, print, ".lac")
         with tempfile.TemporaryDirectory() as scratch:
             cache = Path(scratch)
-            units = [source, voting.Sentence("s2", "相对于其他方法，这种方法提高了准确率。", [])]
+            from hashlib import sha256
+            import json
+            public_path = Path(sys.argv[3])
+            assert sha256(public_path.read_bytes()).hexdigest() == "9421d901d34251c1028034aa2d493d39797d51b9c9d32ca5ce7de45779e7d052"
+            units = read_file(public_path).sentences
+            assert len(units) == 103
             batch = cache / "lac-test.json"
             voting.put_json(batch, [[s.sid,s.text,s.words] for s in units])
             run_command([interpreter(project, ".lac"), "-u", Path(sys.argv[1]).resolve() / "predict_worker.py", batch, "lac", cache], project, print)
@@ -155,7 +160,11 @@ if len(sys.argv) > 2:
             entry = voting.read_cache(voting.cache_file(cache, "lac", key), "lac", key, {s.sid for s in units})
             for sentence in units:
                 validate(sentence.text, entry["tokens"][sentence.sid])
-                assert len(entry["tokens"][sentence.sid]) > 1
+            # Golden token lists from the original Baidu Paddle 2.6.2 CPU predictor.
+            all_tokens = [entry["tokens"][s.sid] for s in units]
+            digest = sha256(json.dumps(all_tokens, ensure_ascii=False, separators=(",",":")).encode()).hexdigest()
+            assert digest == "5b74ca215d3bb004cd63fdc10c1df3e72a7327ae93cd3a03580e52f44cc0f594", digest
+            print("Baidu LAC matched the original predictor on all 103 SciDTB dev sentences.")
 
     core = Path(sys.argv[2]).resolve()
     Options(corenlp=core).check()
