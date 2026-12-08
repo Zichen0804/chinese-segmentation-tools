@@ -1,0 +1,29 @@
+name: Verify 1.2.1 first open on Apple Silicon
+on:
+  push:
+    branches: ['verify/mac-1.2.1-first-open']
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [first-open, locally-approved]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify the published bytes and exercise Finder launch
+        env:
+          CASE: ${{ matrix.mode }}
+        run: |
+          swiftc qa/mac121/probe.swift -o "$RUNNER_TEMP/probe"
+          python3 -u qa/mac121/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macOS-15-${{ matrix.mode }}-screens
+          path: qa-output/*.png
+          retention-days: 7
+          if-no-files-found: ignore
