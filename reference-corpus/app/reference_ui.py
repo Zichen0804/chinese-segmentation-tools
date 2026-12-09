@@ -13,45 +13,78 @@ APP = Path(__file__).parent
 
 
 @lru_cache(maxsize=1)
+def converters():
+    from opencc import OpenCC
+    return OpenCC("s2hk"), OpenCC("t2hk")
+
+
+def traditional_query(query):
+    return converters()[0].convert("".join(query.split()))
+
+
+@lru_cache(maxsize=1)
 def treebank():
     with gzip.open(APP / "hk.json.gz", "rt", encoding="utf-8") as file:
-        mapping, rows = json.load(file)
-    fold = str.maketrans(mapping)
-    return fold, [(sid, text, words, "".join(words).translate(fold).casefold())
-                  for sid, text, words in rows]
+        _, rows = json.load(file)
+    standardize = converters()[1].convert
+    return standardize, [(sid, text, words, standardize("".join(words)).casefold())
+                         for sid, text, words in rows]
 
 
 def search(query):
-    fold, rows = treebank()
-    key = "".join(query.split()).translate(fold).casefold()
-    return [(sid, text, words) for sid, text, words, index in rows if key and key in index]
+    key = traditional_query(query).casefold()
+    if not key:
+        return []
+    standardize, rows = treebank()
+    # A query may already be traditional, including a CJK character with two readings.
+    literal = standardize("".join(query.split())).casefold()
+    return [(sid, text, words) for sid, text, words, index in rows if key in index or literal in index]
 
 
 class Guide(ttk.Frame):
-    def __init__(self, parent):
+    def __init__(self, parent, selected="2.1.1", enlarged=False):
         super().__init__(parent)
         self.items = json.loads((APP / "guide.json").read_text(encoding="utf-8"))
         self.topic = ttk.Combobox(self, state="readonly", width=1,
                                   values=[row["title"] for row in self.items])
         self.topic.pack(fill="x")
-        self.topic.current(0)
-        self.rules = ScrolledText(self, width=1, height=4, wrap="char", padx=6, pady=5)
+        self.topic.current(next(i for i, row in enumerate(self.items) if row["id"] == selected))
+        self.rules = ScrolledText(self, width=1, height=4, wrap="word", padx=5, pady=5)
         self.rules.pack(fill="both", expand=True, pady=(6, 0))
-        ttk.Button(self, text=tr("Read the original CTB section (online)"),
-                   command=self.open_source).pack(anchor="w", pady=4)
+        self.rules.tag_configure("heading", font="TkHeadingFont", spacing1=4, spacing3=3)
+        if not enlarged:
+            ttk.Button(self, text=tr("Enlarge section"), command=self.enlarge).pack(anchor="w", pady=3)
+        self.shown = None
         self.topic.bind("<<ComboboxSelected>>", self.show)
+        self.rules.bind("<Configure>", self.show)
         self.show()
 
-    def open_source(self):
-        import webbrowser
-        page = self.items[self.topic.current()]["pdf_page"]
-        webbrowser.open(f"https://catalog.ldc.upenn.edu/docs/LDC2010T07/ctb-segguide.pdf#page={page}")
+    def enlarge(self):
+        window = tk.Toplevel(self)
+        window.title(tr("Segmentation guide"))
+        w = min(960, self.winfo_screenwidth()-40)
+        h = min(740, self.winfo_screenheight()-90)
+        window.geometry(f"{w}x{h}")
+        Guide(window, self.items[self.topic.current()]["id"], True).pack(fill="both", expand=True, padx=8, pady=8)
 
     def show(self, event=None):
+        row = self.items[self.topic.current()]
+        available = self.rules.winfo_width() - 16
+        width = next((w for w in (880, 640, 440) if available >= w), 320)
+        if self.shown == (row["id"], width):
+            return
+        same_section = self.shown is not None and self.shown[0] == row["id"]
+        scroll = self.rules.yview()[0] if same_section else 0
+        self.image = tk.PhotoImage(master=self, file=str(APP / "ctb_sections" / f"{row['id']}-{width}.png"))
         self.rules.configure(state="normal")
         self.rules.delete("1.0", "end")
-        self.rules.insert("end", self.items[self.topic.current()]["body"])
+        self.rules.insert("end", tr("Original text and examples · Fei Xia (2000)") + "\n", "heading")
+        self.rules.image_create("end", image=self.image)
+        self.rules.insert("end", "\n" + tr("Summary") + "\n", "heading")
+        self.rules.insert("end", row["body"])
         self.rules.configure(state="disabled")
+        self.rules.yview_moveto(scroll)
+        self.shown = (row["id"], width)
 
 
 def open_reference(parent, search_first=False):
@@ -72,9 +105,12 @@ def open_reference(parent, search_first=False):
     query.pack(side="left", fill="x", expand=True)
     view = ScrolledText(page, wrap="word", state="disabled", padx=8, pady=6)
     def lookup(event=None):
-        rows = search(query.get())
+        term = query.get()
+        rows = search(term)
         status.set((tr("{n} matching sentences", n=len(rows)) if rows else
                     tr("No matching sentence in UD Chinese-HK.")) if query.get().strip() else prompt)
+        if term.strip():
+            status.set(tr("Traditional search: {query}", query=traditional_query(term)) + "   ·   " + status.get())
         view.configure(state="normal")
         view.delete("1.0", "end")
         view.insert("1.0", "\n\n".join(f"#{sid}   {text}\n{' ｜ '.join(words)}"

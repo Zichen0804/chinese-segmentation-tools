@@ -87,7 +87,8 @@ def build(platform, base, destination):
         seal_mac_archive(output)
     with ZipFile(output) as check:
         assert check.testzip() is None
-        check.getinfo(code+"review_window.py")
+        for required in ("review_window.py", "landing.py", "ctb_sections/2.1.1-640.png", "opencc/config/s2hk.json"):
+            check.getinfo(code+required)
         check.getinfo(new+("Resources/runtime/bin/python3.10" if mac else "runtime/python.exe"))
     return output
 

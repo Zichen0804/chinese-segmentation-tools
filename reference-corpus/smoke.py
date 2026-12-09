@@ -26,6 +26,17 @@ with tempfile.TemporaryDirectory() as temp:
     unit = parsed.sentences[0]
     words = tuple(unit.words)
     item = Sentence(unit.sid, unit.text, "", {"Original": words, "Vote": words}, "Original")
+    from landing import Landing
+    from unittest.mock import patch
+    launches = []
+    launcher = Landing(root, launches.append)
+    root.update()
+    with patch("landing.choose_file", return_value=""):
+        launcher.open_button.invoke()
+    assert not launches and launcher.frame.winfo_exists()
+    with patch("landing.choose_file", return_value=str(path)):
+        launcher.open_button.invoke()
+    assert launches == [str(path)] and not launcher.frame.winfo_exists()
     win = Window(root, folder)
     root.update()
     win.load(path, [item], parsed.layout)
@@ -90,6 +101,43 @@ with tempfile.TemporaryDirectory() as temp:
     win.savebtn.invoke()
     assert win.session.decisions["raw#2"].mode == "Vote"
     assert "2 reviewed · 0 skipped · 1 pending" in win.counter.get()
+    # Invoke the actual Tk key bindings. Holding a key must never approve two sentences.
+    fresh = folder / "keyboard.txt"
+    fresh.write_text("keyboard fixture", encoding="utf-8")
+    win.load(fresh, units, None)
+    root.update()
+    root.focus_force()
+    root.update()
+    def press(key, target=root):
+        target.event_generate("<KeyPress-" + key + ">")
+    def release(key, target=root):
+        target.event_generate("<KeyRelease-" + key + ">")
+        root.update()
+    press("b")
+    press("b")
+    assert win.index == 1 and win.session.decisions[units[0].sid].mode == "Original"
+    release("b")
+    win.note_entry.focus_force()
+    root.update()
+    press("n", win.note_entry)
+    release("n", win.note_entry)
+    assert win.index == 1 and units[1].sid not in win.session.decisions
+    root.focus_force()
+    root.update()
+    press("n")
+    release("n")
+    assert win.index == 2 and win.session.decisions[units[1].sid].mode == "Vote"
+    press("m")
+    release("m", win.panel.edit)
+    assert win.panel_visible and win.mode.get() == "Manual" and units[2].sid not in win.session.decisions
+    guide = win.panel.guide
+    assert guide.topic.get() == "2.1.1 Name of relative" and guide.rules.image_names()
+    assert len(guide.items) == 84 and guide.shown[0] == "2.1.1"
+    guide.topic.current(next(i for i,row in enumerate(guide.items) if row["id"] == "2.10.9"))
+    guide.topic.event_generate("<<ComboboxSelected>>")
+    root.update()
+    assert guide.shown[0] == "2.10.9" and "过｜不｜去" in guide.rules.get("1.0", "end")
+    print("Landing, section excerpts, B/N/M, repeat guard and text-entry guard passed.")
     win.session.db.close()
 root.destroy()
 print("Bundled Python, Tk, editor, save and ten-column export passed.", sys.version, platform.machine())
@@ -110,7 +158,8 @@ for n in range(5, 8):
             result, = reviewed_sentences(Input([source]), print)
         assert list(result.vote) == (alternative if 2 * support > n else source.words)
         assert f"Majority: {n // 2 + 1}/{n}" in result.status
-from reference_ui import treebank, search
+from reference_ui import treebank, search, traditional_query
+assert traditional_query("相对于") == "相對於" and traditional_query("头发") == "頭髮"
 from vote_export import write_xlsx
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile

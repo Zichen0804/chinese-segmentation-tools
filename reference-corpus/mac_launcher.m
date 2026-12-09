@@ -13,6 +13,7 @@
 @property(strong) NSURL *settings;
 @property NSInteger language;
 @property(strong) NSTextField *hint;
+@property(strong) NSTextField *languageLabel;
 @property(strong) NSButton *openButton;
 @property(strong) NSButton *referenceButton;
 @property(strong) NSMenuItem *fileItem;
@@ -26,6 +27,7 @@
     return row && self.language < (NSInteger)row.count ? row[self.language] : key;
 }
 - (void)translate {
+    self.languageLabel.stringValue = [self tr:@"UI language"];
     self.hint.stringValue = [self tr:@"Select a .tok, .conllu, .doc, .docx or .txt file."];
     self.openButton.title = [self tr:@"Open corpus…"];
     self.referenceButton.title = [self tr:@"Reference"];
@@ -120,8 +122,12 @@
     [language selectItemAtIndex:self.language];
     language.target = self;
     language.action = @selector(changeLanguage:);
+    self.languageLabel = [NSTextField labelWithString:@""];
+    NSStackView *languageRow = [NSStackView stackViewWithViews:@[self.languageLabel, language]];
+    languageRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    languageRow.spacing = 6;
     [self translate];
-    NSStackView *stack = [NSStackView stackViewWithViews:@[hint, button, self.referenceButton, language]];
+    NSStackView *stack = [NSStackView stackViewWithViews:@[hint, button, self.referenceButton, languageRow]];
     stack.orientation = NSUserInterfaceLayoutOrientationVertical;
     stack.alignment = NSLayoutAttributeCenterX;
     stack.spacing = 14;

@@ -30,6 +30,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Prepare offline CTB sections and Hong Kong conversion dictionaries
+        shell: bash
+        run: |
+          mkdir -p reference-build
+          curl --fail --location --retry 3 https://catalog.ldc.upenn.edu/docs/LDC2010T07/ctb-segguide.pdf -o reference-build/ctb.pdf
+          python -m pip install "PyMuPDF==1.26.6" "Pillow==11.3.0"
+          python -m pip download --only-binary=:all: --no-deps "opencc-python-reimplemented==0.1.7" --dest reference-build
+          python reference-corpus/build_reference.py reference-build/ctb.pdf reference-build/*.whl
       - name: Build from the verified native runtime
         shell: bash
         env:
@@ -118,7 +126,7 @@ jobs:
           fi
           gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Chinese Review $version" \
-            --notes "Windows x64 and Apple Silicon. Offline CTB/HK guide and searchable UD Chinese-HK r2.19 examples, five interface languages, batched manual editing and optional sentence-by-sentence XLSX voting reports. Baidu LAC uses a separate CPU inference path on Mac and can be deselected at voter setup. Tokenizers may download models on first use. The Mac app is ad-hoc signed, without Apple notarization."
+            --notes "Windows x64 and Apple Silicon. 84 CTB guide entries with original examples and Chinese summaries, offline simplified-to-Hong Kong traditional search, matching opening screens, labeled UI language selectors and B/N/M review shortcuts. Baidu LAC uses a separate CPU inference path on Mac and can be deselected at voter setup. Tokenizers may download models on first use. The Mac app is ad-hoc signed, without Apple notarization."
           mkdir verify
           gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir verify
           for pkg in dist/*.zip; do cmp "$pkg" "verify/$(basename "$pkg")"; done

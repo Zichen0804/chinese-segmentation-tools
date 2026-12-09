@@ -15,7 +15,7 @@ from tok_export import BoundaryError, export_tok
 class Window:
     def __init__(self,root,storage=None):
         self.root=root;self.storage=storage;self.session=None;self.index=0;self.folder=None
-        root.title("Chinese Review 1.3")
+        root.title("Chinese Review 1.4")
         root.geometry(f"{min(980, root.winfo_screenwidth()-36)}x{min(720, root.winfo_screenheight()-90)}")
         root.minsize(680, 500)
         self.layout = None
@@ -31,6 +31,7 @@ class Window:
         bar=ttk.Frame(outer);bar.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,8))
         ttk.Button(bar,text=tr("Open corpus…"),command=self.open_file).pack(side="left")
         ttk.Button(bar, text=tr("Reference"), command=lambda: open_reference(root, True)).pack(side="left", padx=3)
+        ttk.Label(bar, text=tr("UI language")).pack(side="left", padx=(6, 0))
         selector(bar, self.retranslate).pack(side="left", padx=3)
         self.name=tk.StringVar(value=tr("Select a .tok, .conllu, .doc, .docx or .txt file."))
         ttk.Label(outer,textvariable=self.name).grid(row=12,column=0,columnspan=2,sticky="w")
@@ -52,8 +53,8 @@ class Window:
         choices=ttk.Frame(outer);choices.grid(row=6,column=0,columnspan=2,sticky="ew",pady=8)
         self.mode=tk.StringVar()
         self.opt=[]
-        for tag,label in [("Original","Keep original"),("Vote","Keep vote"),("Manual","Enter my own")]:
-            b=ttk.Radiobutton(choices,text=tr(label),variable=self.mode,value=tag,command=self.set_choice)
+        for key, tag, label in [("B","Original","Keep original"),("N","Vote","Keep vote"),("M","Manual","Enter my own")]:
+            b=ttk.Radiobutton(choices,text=f"{tr(label)} ({key})",variable=self.mode,value=tag,command=self.set_choice)
             b.pack(side="left",padx=(0,14));self.opt.append(b)
         self.edit_label=tk.StringVar(value=tr("Reviewed segmentation"))
         ttk.Label(outer,textvariable=self.edit_label).grid(row=7,column=0,columnspan=2,sticky="w")
@@ -74,6 +75,44 @@ class Window:
         self.panel = None
         self.initial=None; self.manual=None; self.display_mode=""
         self.controls(False)
+        self.held = set()
+        self.release_jobs = {}
+        for key in ("b", "n", "m"):
+            root.bind(f"<KeyPress-{key}>", self.shortcut)
+            root.bind(f"<KeyRelease-{key}>", self.release_key)
+
+    def release_key(self, event):
+        key = event.keysym
+        # A synthetic release followed immediately by a press is OS autorepeat.
+        if key in self.held and key not in self.release_jobs:
+            def clear():
+                self.release_jobs.pop(key, None)
+                self.held.discard(key)
+            self.release_jobs[key] = self.root.after_idle(clear)
+
+    def shortcut(self, event):
+        key = event.keysym
+        # Caps/Num Lock are harmless. Ctrl, Command, Alt/Option and Meta belong to the OS.
+        if not self.session or event.state & (0x4 | 0x8 | 0x20 | 0x40 | 0x80 | 0x20000):
+            return
+        focus = self.root.focus_get()
+        if self.root.grab_current() is not None or not focus or focus.winfo_toplevel() != self.root:
+            return
+        if focus.winfo_class() in ("Entry", "TEntry", "TCombobox", "Spinbox", "TSpinbox", "Listbox"):
+            return
+        if focus.winfo_class() == "Text" and str(focus.cget("state")) != "disabled":
+            return
+        if key in self.release_jobs:
+            self.root.after_cancel(self.release_jobs.pop(key))
+        if key in self.held:
+            return "break"
+        self.held.add(key)
+        self.mode.set({"b": "Original", "n": "Vote", "m": "Manual"}[key])
+        self.set_choice()
+        if key != "m":
+            self.save_next()
+        return "break"
+
 
     def retranslate(self):
         session, layout, index = self.session, self.layout, self.index
@@ -145,10 +184,8 @@ class Window:
         return self.persist() if response else True
 
     def open_file(self):
-        path = filedialog.askopenfilename(parent=self.root, title=tr("Open Chinese corpus"),
-                  filetypes=[("Supported corpus files", "*.tok *.conllu *.doc *.docx *.txt"),
-                             ("Token files", "*.tok"), ("CoNLL-U", "*.conllu"),
-                             ("Word documents", "*.doc *.docx"), ("Text files", "*.txt")])
+        from landing import choose_file
+        path = choose_file(self.root)
         if path and self.abandon():
             ImportDialog(self.root, path, self.load)
 
@@ -172,9 +209,7 @@ class Window:
         self.id.set(tr("Sentence ID")+"   "+s.sid)
         self.fill(self.raw,s.text);self.fill(self.left,s.original,s.vote);self.fill(self.right,s.vote,s.original)
         self.baselabel.set(tr(s.baseline))
-        self.opt[0].configure(text=tr("Keep original"))
         same_boundaries = offsets(s.original) == offsets(s.vote)
-        self.opt[1].configure(state="disabled" if same_boundaries else "normal")
         self.mode.set(d.mode if d and d.mode != "Skipped" else "");self.note.set(d.note if d else "")
         self.manual=d.words if d and d.mode=="Manual" else None
         self.display_mode="";self.set_choice();self.initial=self.form()
@@ -363,9 +398,17 @@ if __name__=="__main__":
     for var,folder in (("TCL_LIBRARY","tcl8.6"),("TK_LIBRARY","tk8.6")):
         if (base/folder).is_dir():os.environ[var]=str(base/folder)
     root = tk.Tk()
-    window = Window(root)
+    def launch(path=None):
+        window = Window(root)
+        if path:
+            root.after_idle(lambda: ImportDialog(root, Path(path), window.load))
+        else:
+            root.after_idle(lambda: open_reference(root, True))
     if len(sys.argv) == 3 and sys.argv[1] == "--open-corpus":
-        root.after_idle(lambda: ImportDialog(root, Path(sys.argv[2]), window.load))
+        launch(sys.argv[2])
     elif sys.argv[1:] == ["--reference"]:
-        root.after_idle(lambda: open_reference(root, True))
+        launch()
+    else:
+        from landing import Landing
+        Landing(root, launch)
     root.mainloop()
