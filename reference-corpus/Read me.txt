@@ -1,4 +1,4 @@
-Chinese Review 1.4.0 — Chinese word segmentation for reference corpus development
+Chinese Review 1.4.1 — Chinese word segmentation for reference corpus development
 
 Extract the entire ZIP. On Windows x64, open Chinese Review.exe. On Apple
 silicon, move Chinese Review.app into Applications and open it. Select Open corpus.
@@ -84,8 +84,8 @@ review unit.
 Application source is in app/ on Windows and Contents/Resources/app/ on macOS. COMBO-SEG 0.1.6 (GPL-3.0-or-later) is bundled
 as a wheel. See LICENSE.txt, the wheel metadata, and the runtime notices.
 
-Version 1.4.0
+Version 1.4.1
 Use Reference to open one of 84 CTB entries. Each entry displays the original wording and examples as a typeset excerpt followed by a Chinese summary. Use Enlarge section for a larger view. The resultative and potential-complement entries explain the three UD Chinese-HK changes. Search 1,004 annotated sentences offline. Enter simplified or traditional text, including text crossing a token boundary. Each result shows the sentence ID, original text and original word forms. The guide is in Chinese with bilingual topic headings. The language selector changes the interface and remembers the selection.
 After voting, choose whether to save an XLSX. Select a folder to save one worksheet per participating tokenizer plus Original and Vote. Each sentence occupies one row. Skipping the workbook continues to review. Baidu LAC is enabled initially; after a voter failure choose voters again to change the panel explicitly. The threshold reflects the participating voters.
 
-Windows and macOS open with a corpus button, a reference button and a labeled UI language selector. In a review, B saves Original and advances, N saves Vote and advances, and M opens the manual editor. Shortcuts are suspended while typing in fields. Search displays the traditional Chinese query used to find HK examples.
+The UPOS tab lists all 17 UD v2 part-of-speech tags on one offline page. Windows and macOS open with a corpus button, a reference button and a labeled UI language selector. In a review, B saves Original and advances, N saves Vote and advances, and M opens the manual editor. Shortcuts are suspended while typing in fields. Search displays the traditional Chinese query used to find HK examples.

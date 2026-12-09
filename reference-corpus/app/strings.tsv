@@ -94,3 +94,25 @@ Traditional search: {query}	繁体检索词：{query}	繁體檢索詞：{query}	
 Original text and examples · Fei Xia (2000)	原文与例子 · Fei Xia（2000）	原文與例子 · Fei Xia（2000）	Tekst źródłowy i przykłady · Fei Xia (2000)	Texto original e exemplos · Fei Xia (2000)
 Summary	中文总结	中文總結	Podsumowanie	Resumo
 Enlarge section	放大本条	放大本條	Powiększ sekcję	Ampliar secção
+UPOS tags	UPOS 词性标签	UPOS 詞性標籤	Tagi UPOS	Etiquetas UPOS
+Open class words	开放词类	開放詞類	Klasy otwarte	Classes abertas
+Closed class words	封闭词类	封閉詞類	Klasy zamknięte	Classes fechadas
+Other tags	其他标签	其他標籤	Pozostałe	Outras etiquetas
+adjective	形容词	形容詞	przymiotnik	adjetivo
+adverb	副词	副詞	przysłówek	advérbio
+interjection	感叹词	感嘆詞	wykrzyknik	interjeição
+noun	普通名词	普通名詞	rzeczownik pospolity	nome comum
+proper noun	专有名词	專有名詞	nazwa własna	nome próprio
+verb	动词	動詞	czasownik	verbo
+adposition	介词（含后置词）	介詞（含後置詞）	adpozycja	adposição
+auxiliary	助动词	助動詞	czasownik posiłkowy	verbo auxiliar
+coordinating conjunction	并列连词	並列連詞	spójnik współrzędny	conjunção coordenativa
+determiner	限定词	限定詞	określnik	determinante
+numeral	数词	數詞	liczebnik	numeral
+particle	助词	助詞	partykuła	partícula
+pronoun	代词	代詞	zaimek	pronome
+subordinating conjunction	从属连词	從屬連詞	spójnik podrzędny	conjunção subordinativa
+punctuation	标点符号	標點符號	znak interpunkcyjny	pontuação
+symbol	符号	符號	symbol	símbolo
+other	其他	其他	inne	outro
+Official reference (online)	UD 官方说明（联网）	UD 官方說明（連線）	Oficjalny opis (online)	Documentação oficial (online)

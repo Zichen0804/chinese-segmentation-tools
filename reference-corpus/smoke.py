@@ -139,6 +139,19 @@ with tempfile.TemporaryDirectory() as temp:
     assert guide.shown[0] == "2.10.9" and "过｜不｜去" in guide.rules.get("1.0", "end")
     print("Landing, section excerpts, B/N/M, repeat guard and text-entry guard passed.")
     win.session.db.close()
+    from reference_ui import open_reference
+    from tkinter import ttk
+    reference = open_reference(root)
+    book = next(w for w in reference.winfo_children() if isinstance(w, ttk.Notebook))
+    upos_page, = [book.nametowidget(tab) for tab in book.tabs() if book.tab(tab, "text") == "UPOS tags"]
+    book.select(upos_page)
+    root.update()
+    labels = [str(widget.cget("text")) for group in upos_page.winfo_children()
+              if isinstance(group, ttk.LabelFrame) for widget in group.winfo_children()]
+    expected = "ADJ ADV INTJ NOUN PROPN VERB ADP AUX CCONJ DET NUM PART PRON SCONJ PUNCT SYM X".split()
+    assert len(labels) == 34 and all(labels.count(code) == 1 for code in expected)
+    reference.destroy()
+    print("All 17 UPOS tags displayed on one offline References tab.")
 root.destroy()
 print("Bundled Python, Tk, editor, save and ten-column export passed.", sys.version, platform.machine())
 

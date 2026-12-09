@@ -126,7 +126,7 @@ jobs:
           fi
           gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Chinese Review $version" \
-            --notes "Windows x64 and Apple Silicon. 84 CTB guide entries with original examples and Chinese summaries, offline simplified-to-Hong Kong traditional search, matching opening screens, labeled UI language selectors and B/N/M review shortcuts. Baidu LAC uses a separate CPU inference path on Mac and can be deselected at voter setup. Tokenizers may download models on first use. The Mac app is ad-hoc signed, without Apple notarization."
+            --notes "Windows x64 and Apple Silicon. Single-page offline UD v2 UPOS reference, 84 CTB guide entries with original examples and Chinese summaries, offline simplified-to-Hong Kong traditional search, matching opening screens, labeled UI language selectors and B/N/M review shortcuts. Baidu LAC uses a separate CPU inference path on Mac and can be deselected at voter setup. Tokenizers may download models on first use. The Mac app is ad-hoc signed, without Apple notarization."
           mkdir verify
           gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir verify
           for pkg in dist/*.zip; do cmp "$pkg" "verify/$(basename "$pkg")"; done

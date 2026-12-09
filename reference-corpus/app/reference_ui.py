@@ -121,6 +121,8 @@ def open_reference(parent, search_first=False):
     ttk.Label(page, textvariable=status).pack(anchor="w", pady=6)
     view.pack(fill="both", expand=True)
     ttk.Label(page, text="UD Chinese-HK r2.19 · H. H. M. Leung & T.-S. Wong · CC BY-SA 4.0").pack(anchor="w")
+    from upos import add_upos_tab
+    add_upos_tab(book)
     if search_first:
         book.select(page)
         query.focus_set()
