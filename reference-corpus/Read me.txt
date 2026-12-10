@@ -1,4 +1,4 @@
-Chinese Review 1.4.1 — Chinese word segmentation for reference corpus development
+Chinese Review 1.4.2 — Chinese word segmentation for reference corpus development
 
 Extract the entire ZIP. On Windows x64, open Chinese Review.exe. On Apple
 silicon, move Chinese Review.app into Applications and open it. Select Open corpus.
@@ -83,6 +83,11 @@ review unit.
 
 Application source is in app/ on Windows and Contents/Resources/app/ on macOS. COMBO-SEG 0.1.6 (GPL-3.0-or-later) is bundled
 as a wheel. See LICENSE.txt, the wheel metadata, and the runtime notices.
+
+Version 1.4.2
+The Apple Silicon app installs Python packages locally, including pip itself.
+If the previous setup timed out on pypi.org, reopen the corpus in this version.
+Uncached model weights may still need a network connection.
 
 Version 1.4.1
 Use Reference to open one of 84 CTB entries. Each entry displays the original wording and examples as a typeset excerpt followed by a Chinese summary. Use Enlarge section for a larger view. The resultative and potential-complement entries explain the three UD Chinese-HK changes. Search 1,004 annotated sentences offline. Enter simplified or traditional text, including text crossing a token boundary. Each result shows the sentence ID, original text and original word forms. The guide is in Chinese with bilingual topic headings. The language selector changes the interface and remembers the selection.

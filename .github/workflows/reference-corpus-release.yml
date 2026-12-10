@@ -49,6 +49,21 @@ jobs:
         run: |
           gh release download "$TAG" --pattern "$BASE" --dir base --repo "$GITHUB_REPOSITORY"
           python -c "import hashlib, pathlib, os; assert hashlib.sha256((pathlib.Path('base')/os.environ['BASE']).read_bytes()).hexdigest() == os.environ['DIGEST']"
+          if [[ "$PLATFORM" == mac ]]; then
+            ditto -x -k "base/$BASE" "$RUNNER_TEMP/base"
+            bundled="$RUNNER_TEMP/base/Chinese Voting.app/Contents/Resources/runtime/bin/python3.10"
+            "$bundled" -m venv "$RUNNER_TEMP/wheel-builder"
+            py="$RUNNER_TEMP/wheel-builder/bin/python"
+            "$py" -c 'import platform,sys; assert platform.machine()=="arm64" and sys.version_info[:2]==(3,10)'
+            "$py" -m pip install pip==25.1.1 setuptools==75.8.0 wheel==0.45.1
+            wheels="$PWD/reference-corpus/app/wheels"
+            "$py" -m pip wheel --prefer-binary --wheel-dir wheelhouse \
+              "$wheels"/combo_seg-*.whl -r reference-corpus/app/models.txt \
+              pip==25.1.1 wheel==0.45.1 torch==2.6.0 spacy-pkuseg==1.0.1 'requests>=2.31,<3'
+            "$py" -m pip wheel --no-deps --no-build-isolation --wheel-dir wheelhouse LAC==2.1.2
+            cp wheelhouse/*.whl "$wheels/"
+            du -sh "$wheels"
+          fi
           python reference-corpus/package.py "$PLATFORM" "base/$BASE" dist
       - name: Compare Apple Silicon startup with the published 1.2.1 app
         if: matrix.platform == 'mac'
@@ -126,7 +141,7 @@ jobs:
           fi
           gh release create "v$version" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Chinese Review $version" \
-            --notes "Windows x64 and Apple Silicon. Single-page offline UD v2 UPOS reference, 84 CTB guide entries with original examples and Chinese summaries, offline simplified-to-Hong Kong traditional search, matching opening screens, labeled UI language selectors and B/N/M review shortcuts. Baidu LAC uses a separate CPU inference path on Mac and can be deselected at voter setup. Tokenizers may download models on first use. The Mac app is ad-hoc signed, without Apple notarization."
+            --notes "Apple Silicon now installs tokenizer dependencies from the app without contacting PyPI, including after an interrupted setup. Model weights may still require internet access. Windows installation is unchanged. Single-page offline UD v2 UPOS reference, 84 CTB guide entries with original examples and Chinese summaries, offline simplified-to-Hong Kong traditional search, matching opening screens, labeled UI language selectors and B/N/M review shortcuts. Baidu LAC uses a separate CPU inference path on Mac and can be deselected at voter setup. Tokenizers may download models on first use. The Mac app is ad-hoc signed, without Apple notarization."
           mkdir verify
           gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir verify
           for pkg in dist/*.zip; do cmp "$pkg" "verify/$(basename "$pkg")"; done

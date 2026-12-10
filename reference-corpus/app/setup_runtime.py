@@ -81,6 +81,18 @@ def run_command(args, folder, log, env=None):
             raise RuntimeError(f"{Path(args[0]).name}: {reason}. " + " ".join(map(str, args[1:4])))
 
 
+def pip_install(python, log):
+    command = [python, "-m", "pip"]
+    if sys.platform == "darwin" and source_python() is None:
+        # The signed release contains all wheels, including the installer itself.
+        # Never fall back to a package server on the user's Mac.
+        log("Installing from bundled packages without PyPI…")
+        return [*command, "--isolated", "install", "--no-index", "--no-cache-dir",
+                "--disable-pip-version-check", "--only-binary=:all:", "--find-links",
+                APP/"wheels", "--progress-bar", "off"]
+    return [*command, "install", "--progress-bar", "off"]
+
+
 def prepare(folder, log, engine=".nlp"):
     folder.mkdir(parents=True, exist_ok=True)
     if engine not in (".nlp", ".lac"):
@@ -104,7 +116,7 @@ def prepare(folder, log, engine=".nlp"):
                 stage.rename(runtime)
         log("Setting up " + ("the four main tokenizers…" if engine == ".nlp" else "Baidu LAC…"))
         run_command([external or console_python(runtime), "-m", "venv", folder/engine],folder,log,env)
-        pip = [python, "-m", "pip", "install", "--progress-bar", "off"]
+        pip = pip_install(python, log)
         run_command([*pip, "pip==25.1.1", "setuptools==75.8.0","wheel==0.45.1"],folder,log,env)
         if engine == ".nlp":
             intel_mac = sys.platform=="darwin" and platform.machine()=="x86_64"
@@ -140,7 +152,7 @@ def prepare_pkuseg(folder, log, env):
             base = folder / "runtime"
             run_command([source_python() or console_python(base if base.is_dir() else archive_runtime()), "-m", "venv",
                          folder / name], folder, log, env)
-            run_command([python, "-m", "pip", "install", "--progress-bar", "off", *requirements],
+            run_command([*pip_install(python, log), *requirements],
                         folder, log, env)
             marker.touch()
     return python

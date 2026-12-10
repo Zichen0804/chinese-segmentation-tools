@@ -206,6 +206,19 @@ if len(sys.argv) > 2:
     # Use the same bundled runtime, setup entry point and child process as a real import.
     if sys.platform == "darwin":
         project = data_dir()
+        from setup_runtime import pip_install, console_python, archive_runtime
+        os.environ.update(PIP_NO_INDEX="1", PIP_INDEX_URL="http://127.0.0.1:9/simple",
+                          PIP_DISABLE_PIP_VERSION_CHECK="1")
+        assert "--no-index" in pip_install("python", print)
+        assert not any(project.glob("*.ready"))
+        # Reproduce an interruption after venv creation, before pip could upgrade.
+        project.mkdir(parents=True, exist_ok=True)
+        run_command([console_python(archive_runtime()), "-m", "venv", project/".nlp"], project, print)
+        prepare(project, print, ".nlp")
+        nlp = interpreter(project, ".nlp")
+        run_command([nlp, "-m", "pip", "check"], project, print)
+        run_command([nlp, "-c", "from combo_seg import ComboSeg; import pip; assert pip.__version__ == '25.1.1'"], project, print)
+        print("Recovered interrupted COMBO-SEG setup with PyPI disabled.")
         prepare(project, print, ".lac")
         with tempfile.TemporaryDirectory() as scratch:
             cache = Path(scratch)
@@ -219,6 +232,11 @@ if len(sys.argv) > 2:
             voting.put_json(batch, [[s.sid,s.text,s.words] for s in units])
             run_command([interpreter(project, ".lac"), "-u", Path(sys.argv[1]).resolve() / "predict_worker.py", batch, "lac", cache], project, print)
             key = voting.fingerprint(units)
+            run_command([nlp, "-u", Path(sys.argv[1]).resolve() / "predict_worker.py", batch, "jieba", cache], project, print)
+            words = voting.read_cache(voting.cache_file(cache, "jieba", key), "jieba", key, {s.sid for s in units})
+            for sentence in units:
+                validate(sentence.text, [w for w in words["tokens"][sentence.sid] if compact(w)])
+            print("Jieba segmented all 103 SciDTB dev sentences with PyPI disabled.")
             entry = voting.read_cache(voting.cache_file(cache, "lac", key), "lac", key, {s.sid for s in units})
             for sentence in units:
                 # compare() discards whitespace-only model outputs before aligning boundaries.
